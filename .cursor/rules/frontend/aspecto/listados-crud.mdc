@@ -8,20 +8,20 @@ alwaysApply: false
 
 Medidas y aspecto de las clases de la norma `../listados-crud.mdc` (común a todos los fronts). Tokens en `ui-base.mdc` (valores en `aspecto/ui-base.mdc`).
 
-- Panel: `.<prefijo>-crud-panel` (y `.<prefijo>-page` en fichas), padding `0.75rem 1rem`; `--fill` en columna a `height: 100%`; `.<prefijo>-grid-wrapper` crece con scroll; pie `.<prefijo>-crud-panel__pie` con `margin-top: auto`.
-- `.<prefijo>-grid-wrapper`: borde, radio `0.75rem`, fondo elevated, `overflow-x: auto`.
+- Panel: `.aaroncuattro-crud-panel` (y `.aaroncuattro-page` en fichas), padding `0.75rem 1rem`; `--fill` en columna a `height: 100%`; `.aaroncuattro-grid-wrapper` crece con scroll; pie `.aaroncuattro-crud-panel__pie` con `margin-top: auto`.
+- `.aaroncuattro-grid-wrapper`: borde, radio `0.75rem`, fondo elevated, `overflow-x: auto`.
 
 | Pieza | Estilo |
 |---|---|
-| Tabla `.<prefijo>-grid` | `width: 100%`, `border-collapse: collapse`, `0.875rem` |
+| Tabla `.aaroncuattro-grid` | `width: 100%`, `border-collapse: collapse`, `0.875rem` |
 | `th` | Elevated-2, muted, izquierda, 600, `0.75rem`, mayúsculas, tracking `0.02em`, padding `0.5rem 0.75rem`, borde inferior, `nowrap` |
 | `td` | Padding `0.5rem 0.75rem`, borde inferior, `vertical-align: middle` |
 | Hover de fila | Elevated-2 |
-| Fila editable | `tr.<prefijo>-grid-row-editable`, `cursor: pointer` |
+| Fila editable | `tr.aaroncuattro-grid-row-editable`, `cursor: pointer` |
 | Fila inactiva | `tr.is-inactive`, opacidad 0.55 |
 | Vacío | Celda con `colspan`, centrada, `py-6`, muted: «No hay registros que coincidan con la búsqueda.» |
-| Cargando | `.<prefijo>-grid-loading`: flex centrado, padding vertical `2.5rem`, muted, spinner de 1rem (anillo gris, tope primario) |
-| Acciones | `.<prefijo>-grid__th-acciones` / `__td-acciones`: ancho `7.5rem`, `nowrap`, a la derecha; botones secundarios pequeños; borrar en danger |
+| Cargando | `.aaroncuattro-grid-loading`: flex centrado, padding vertical `2.5rem`, muted, spinner de 1rem (anillo gris, tope primario) |
+| Acciones | `.aaroncuattro-grid__th-acciones` / `__td-acciones`: ancho `7.5rem`, `nowrap`, a la derecha; botones secundarios pequeños; borrar en danger |
 | Pie de paginación | `space-between`, `gap: 0.75rem 1.5rem`, `0.875rem`, muted |
 
-Filtro de cabecera tipo Excel: botón embudo de `1.35rem` a la derecha del título; en reposo transparente y muted; hover o `.is-active` con texto primario, borde primario al 45 % y fondo primario al 10 %. Menú `.<prefijo>-autofilter__menu`: `position: fixed`, `z-index: 200`, ancho `17.5rem` (máx. 92vw), elevated, borde, radio `0.25rem`, sombra, `0.8125rem`, sin mayúsculas. Acciones a ancho completo (padding `0.4rem 0.75rem`, hover primario al 16 % sobre elevated); buscador interno sobre `--<prefijo>-bg` con radio `0.2rem`; lista de valores con `max-height: 11rem`; **Cancelar** como texto y **Aceptar** con borde de 2 px del color de texto, elevated-2, `0.75rem`, 600, mínimo `5.5rem`. Submenú a la derecha, `min-width: 11rem`; ítem deshabilitado a opacidad 0.45.
+Filtro de cabecera tipo Excel: botón embudo de `1.35rem` a la derecha del título; en reposo transparente y muted; hover o `.is-active` con texto primario, borde primario al 45 % y fondo primario al 10 %. Menú `.aaroncuattro-autofilter__menu`: `position: fixed`, `z-index: 200`, ancho `17.5rem` (máx. 92vw), elevated, borde, radio `0.25rem`, sombra, `0.8125rem`, sin mayúsculas. Acciones a ancho completo (padding `0.4rem 0.75rem`, hover primario al 16 % sobre elevated); buscador interno sobre `--aaroncuattro-bg` con radio `0.2rem`; lista de valores con `max-height: 11rem`; **Cancelar** como texto y **Aceptar** con borde de 2 px del color de texto, elevated-2, `0.75rem`, 600, mínimo `5.5rem`. Submenú a la derecha, `min-width: 11rem`; ítem deshabilitado a opacidad 0.45.

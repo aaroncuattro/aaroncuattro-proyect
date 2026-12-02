@@ -10,8 +10,8 @@ Norma común a todos los fronts (Angular, React, Vue). Se aplica también al esc
 
 ## Voz
 
-- Idioma, variante y tratamiento: [RELLENAR] (por ejemplo, español de España con tratamiento de **usted**: «Seleccione al menos un registro.»). Textos breves; los errores dicen qué hacer.
-- Demás idiomas de interfaz: [RELLENAR] (un JSON por idioma y módulo).
-- Título de la ventana: [RELLENAR]. `index.html` con `lang` del idioma por defecto.
+- Idioma, variante y tratamiento: español de España, de tú («Selecciona al menos un registro.»). Cuando habla la marca, primera persona del singular. Textos breves; los errores dicen qué hacer.
+- Demás idiomas de interfaz: ninguno. El manual de marca está solo en español.
+- Título de la ventana: `aaroncuattro`. `index.html` con `lang="es"`.
 - Columna Activo: «Activo» / «Inactivo». Otros booleanos de negocio pueden usar «Sí» / «No».
 - Placeholder de búsqueda: «Buscar en el listado...». Enlace de vuelta: «← Volver al listado» o «← Volver a {contexto}».

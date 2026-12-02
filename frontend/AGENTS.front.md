@@ -1,4 +1,4 @@
-# Zona frontend — [Nombre del proyecto]
+# Zona frontend — aaroncuattro
 
 Límites/repos: `.cursor/context/02-repositorios.md`. Normas de interfaz: reglas `.cursor/rules/frontend/` (índice y «Paso 0» en `05-frontend.md`); identidad: `09-identidad.md`; contratos: `08-contratos.md`. Cada repo clonado bajo `frontend/<repo>/` tiene su guía en `frontend/config-repos-front/AGENTS.<nombre>.md`. `config-repos-front/` no es un repo de código.
 
@@ -24,7 +24,7 @@ Alta de un repo de front (lo prepara Buck; lo aprueba el usuario, porque cambia 
 
 - Skip implementa la interfaz; Doc interviene en cambios visibles o usables y vela por `09-identidad.md` y las reglas visuales (`ui-base.mdc`, `shell.mdc`). Luz solo si hay páginas públicas indexables (`03-agentes-activos.md`).
 - Liebgott interviene cuando hay textos visibles nuevos o cambiados: completa los idiomas secundarios y revisa el idioma por defecto (y `modulesDictionary.json` en Angular).
-- Wild Bill interviene en sesión y SAML, permisos y guards, formularios, archivos subidos, páginas públicas o dependencias nuevas.
+- Wild Bill interviene en sesión y login, permisos y guards, formularios, archivos subidos, páginas públicas o dependencias nuevas.
 - Tab prueba cada cambio con el `test.command` del repo (`.cursor/context/stacks/<tecnología>.md`) y entrega los resultados según `.cursor/context/11-convenciones.md`. Si falta un dato, no inventa comando ni envío.
 
 ## No tocar

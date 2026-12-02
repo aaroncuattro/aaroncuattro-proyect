@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Listados CRUD
 
-Norma común a todos los fronts (Angular, React, Vue); la implementación de cada tecnología está en su regla (`angular/`, `react/` o `vue/`) y las medidas y el aspecto del panel y del grid (clases `.<prefijo>-crud-panel`, `.<prefijo>-grid*`, `.<prefijo>-autofilter*`) en `aspecto/listados-crud.mdc`, que se adjunta al tocar hojas de estilo. Los fragmentos de código son de Angular. Se aplica a toda pantalla nueva de administración de una entidad, listado con búsqueda, filtros o exportación, o vista central con grid. No se aplica a formularios simples sin grid ni a cuadros de mando de solo lectura.
+Norma común a todos los fronts (Angular, React, Vue); la implementación de cada tecnología está en su regla (`angular/`, `react/` o `vue/`) y las medidas y el aspecto del panel y del grid (clases `.aaroncuattro-crud-panel`, `.aaroncuattro-grid*`, `.aaroncuattro-autofilter*`) en `aspecto/listados-crud.mdc`, que se adjunta al tocar hojas de estilo. Los fragmentos de código son de Angular. Se aplica a toda pantalla nueva de administración de una entidad, listado con búsqueda, filtros o exportación, o vista central con grid. No se aplica a formularios simples sin grid ni a cuadros de mando de solo lectura.
 
 Antes de crear un panel nuevo, el Capitán hace las preguntas del «Paso 0» (`.cursor/context/05-frontend.md`). La opción de menú y su ruta se crean según la regla de menú del backend y la de rutas de la tecnología del front (`rutas-guards.mdc`):
 - Backend Laravel: `backend/laravel/menu.mdc`. <!-- tech:laravel -->
@@ -36,22 +36,22 @@ Antes de crear un panel nuevo, el Capitán hace las preguntas del «Paso 0» (`.
   6. **Aceptar** y **Cancelar**.
 
   Sin «Ordenar/Filtrar por color» ni «Vista de hoja». Al abrir se cargan los valores distintos (`GET …/valores-filtro?columna=`); sin filtro previo, todos marcados. Aceptar con todos marcados quita el filtro; con un subconjunto, `filtro_in[col]=a||b||c`; sin ninguno, la columna queda vacía. Filtro de texto: `filtro_texto[col]=operador:valor`. Ordenar desde el menú aplica `sort_by` / `sort_dir`. Escape o clic fuera cancela. El embudo queda activo mientras haya filtro. Complementa al buscador global, no lo sustituye.
-- **Doble clic = editar (norma fija en todos los grids, también los anidados):** la fila lleva `<prefijo>-grid-row-editable`, `title="Doble clic para editar"` y `(dblclick)` con la misma acción que el botón Editar. La celda de acciones hace `(dblclick)="$event.stopPropagation()"` y sus botones paran la propagación del `click`. El botón Editar se mantiene.
+- **Doble clic = editar (norma fija en todos los grids, también los anidados):** la fila lleva `aaroncuattro-grid-row-editable`, `title="Doble clic para editar"` y `(dblclick)` con la misma acción que el botón Editar. La celda de acciones hace `(dblclick)="$event.stopPropagation()"` y sus botones paran la propagación del `click`. El botón Editar se mantiene.
 
 Ejemplo en Angular (en React, `onDoubleClick` y `stopPropagation()` en los manejadores; en Vue, `@dblclick` y `@dblclick.stop` / `@click.stop`):
 
 ```html
-<tr class="<prefijo>-grid-row-editable" title="Doble clic para editar" (dblclick)="abrirEditar(item)">
+<tr class="aaroncuattro-grid-row-editable" title="Doble clic para editar" (dblclick)="abrirEditar(item)">
   …
-  <td class="<prefijo>-grid__td-acciones" (dblclick)="$event.stopPropagation()">
-    <button type="button" class="<prefijo>-btn-icon" title="Editar" (click)="abrirEditar(item); $event.stopPropagation()">✎</button>
+  <td class="aaroncuattro-grid__td-acciones" (dblclick)="$event.stopPropagation()">
+    <button type="button" class="aaroncuattro-btn-icon" title="Editar" (click)="abrirEditar(item); $event.stopPropagation()">✎</button>
   </td>
 </tr>
 ```
 
-- Filas: columna Activo con píldoras Activo / Inactivo; inactivas con `tr.is-inactive`. Acciones según permisos: **Editar**, **Desactivar** (con verificación) y **Eliminar** (solo `admin_global`; para el resto `display: none`, no deshabilitado).
+- Filas: columna Activo con píldoras Activo / Inactivo; inactivas con `tr.is-inactive`. Acciones según permisos: **Editar**, **Desactivar** (con verificación) y **Eliminar** (solo `superuser`, con `display: none` para el resto, no deshabilitado). En el listado de usuarios, el `admin` también ve Editar, Desactivar y Eliminar, solo en filas con rol `user` de su empresa. Sobre otro `admin` esas acciones no se muestran.
 - Pie: a la izquierda «N.º registros: [total filtrado]»; a la derecha filas por página (10, 25, 50, 100), «Mostrando [x]-[y] de [total] registros», «← Anterior» y «Siguiente →» (deshabilitado el que no aplica).
-- Jerarquías en maestros ([RELLENAR: maestros jerárquicos del proyecto, si los hay]): `padre_id` nullable con auto-FK; validar que no haya auto-referencia ni ciclos; listado con nombre indentado (`nombre_arbol`) y columna «[Entidad] padre»; selector de padre indentado que excluye el nodo y sus descendientes.
+- Maestros jerárquicos: ninguno. El árbol del menú se administra en `service-auth`, no en estos listados.
 - Estado del grid (orden, página, filtros) **solo en memoria** (estado del componente: signals en Angular, `useState`/`useReducer` en React, `ref` en Vue), ni en la URL ni en `localStorage`. El panel es parametrizable (entidad, columnas, endpoints): nunca nombres ni URLs fijos en el componente genérico.
 
 ## Verificación de desactivar y eliminar

@@ -1,22 +1,22 @@
 ---
-description: "FastAPI: login propio, sesión por cookie, CSRF y roles como dependencias de FastAPI"
-globs: backend/**/app/security*.py, backend/**/app/api/**, backend/**/main.py
+description: "FastAPI: valida el token de Passport, CSRF y roles como dependencias"
+globs: backend/aaroncuattro-microservice-generador-de-presupuestos/**/app/security*.py, backend/aaroncuattro-microservice-generador-de-presupuestos/**/app/api/**, backend/aaroncuattro-microservice-generador-de-presupuestos/**/main.py
 alwaysApply: false
 ---
 
 # Autenticación y permisos (FastAPI)
 
-Regla de la tecnología **FastAPI**. Las normas de identidad (login con usuario y contraseña, bloqueo, argon2id, sesión por cookie con hash en BD, CSRF de doble envío, empresa activa, roles, claves de máquina) son las de `.cursor/rules/backend/login-propio/auth-permisos.mdc`, norma común de los backends con login propio: cúmplelas igual. Todo cambio aquí pasa por Wild Bill.
+Regla de la tecnología **FastAPI**. En este producto el microservicio no hace login: valida el token de Passport que emitió Laravel (`login-propio/auth-permisos.mdc` y `laravel/auth-permisos.mdc`). Todo cambio aquí pasa por Wild Bill.
 
 Implementación en FastAPI:
 
-- `service-auth` emite y borra la cookie de sesión con `response.set_cookie(..., httponly=True, samesite="lax", secure=SESSION_SECURE, path="/")`; nunca devuelve el token en el cuerpo ni usa `Authorization: Bearer` para el front.
+- No emite ni borra la cookie. Lee `AUTH_COOKIE_NAME`, comprueba la firma con `PASSPORT_PUBLIC_KEY` y confirma en solo lectura que el token sigue vigente y cuál es la empresa y el rol. Si el origen del móvil no comparte el de la web, acepta el mismo token en `Authorization`.
 - Dependencias en `app/security.py`:
-  - `sesion_actual(request) -> Sesion` lee la cookie, busca el hash en `sessions` (en los demás servicios, por las tablas externas de solo lectura) y lanza `401` si no vale, sin tocarla;
-  - `csrf(request)` compara en tiempo constante (`hmac.compare_digest`) la cookie CSRF y la cabecera `X-CSRF-Token` en `POST`, `PUT`, `PATCH` y `DELETE`;
+  - `sesion_actual(request)` resuelve el token y lanza `401` si no vale;
+  - `csrf(request)` compara en tiempo constante (`hmac.compare_digest`) la cookie `XSRF-TOKEN` y la cabecera `X-XSRF-TOKEN` en `POST`, `PUT`, `PATCH` y `DELETE`;
   - `requiere_rol(*roles)` como factoría de dependencias para cada ruta (`Depends(requiere_rol("admin"))`).
-- Las dependencias se aplican en el router (`dependencies=[Depends(csrf)]`) para no olvidarlas ruta a ruta; las públicas (`/api/login`, `/api/health`, [RELLENAR]) se montan en un router aparte.
-- Middleware que deja la cookie CSRF en los `GET` de `/api/*` cuando falta.
+- Las dependencias se aplican en el router (`dependencies=[Depends(csrf)]`) para no olvidarlas ruta a ruta. La única ruta pública es `/api/health`, en un router aparte.
+- La cookie CSRF la deja Laravel. Este servicio no la crea.
 - Sin CORS (`CORSMiddleware` no se añade): front y API comparten origen.
-- IP del cliente: `request.client.host` con uvicorn en modo `--proxy-headers` (`api.mdc`); el bloqueo por IP depende de ello.
-- Tests de login, bloqueo, CSRF y permisos por rol con `TestClient`.
+- IP del cliente: `request.client.host` con uvicorn en modo `--proxy-headers` (`api.mdc`).
+- Tests de token inválido, CSRF y permisos por rol con `TestClient`.

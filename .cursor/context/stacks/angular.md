@@ -4,7 +4,7 @@ Lo específico de un repo de front Angular. Lo leen los agentes y lo usa `node s
 
 ## Stack
 
-Angular [RELLENAR versión] standalone y zoneless, Signals, Signal Forms, Tailwind CSS 4 con `.<prefijo>-*`, `@ngx-translate`, Vitest + Angular Testing Library, Playwright. Gestor de paquetes: [RELLENAR: npm | pnpm | yarn | bun] (el del asistente), con el lock versionado.
+Angular 21 standalone y zoneless, Signals, Signal Forms, Tailwind CSS 4 con `.aaroncuattro-*`, `@ngx-translate`, Vitest + Angular Testing Library, Playwright. Gestor de paquetes: npm (el del asistente), con el lock versionado.
 
 ## Estructura
 
@@ -12,11 +12,11 @@ Estructura de `src/app`:
 
 | Carpeta | Contenido |
 |---------|-----------|
-| `components/` | Componentes compartidos (`<prefijo>-modal`, `<prefijo>-alert-dialog`, `<prefijo>-datepicker`, `spinner`, `grid-header-filter`…) |
-| `directives/` | Directivas compartidas (`<prefijo>AutofocusFirst`…) |
+| `components/` | Componentes compartidos (`aaroncuattro-modal`, `aaroncuattro-alert-dialog`, `aaroncuattro-datepicker`, `spinner`, `grid-header-filter`…) |
+| `directives/` | Directivas compartidas (`aaroncuattroAutofocusFirst`…) |
 | `guards/` | Guards de ruta (`auth-guard`, guards de permiso por módulo, superusuario…) |
 | `modules/` | Funcionalidad por dominio |
-| `pages/` | Páginas de shell y públicas (`login`, `main`, [RELLENAR: páginas públicas]) |
+| `pages/` | Páginas de shell y públicas (`login`, `main`, `landing`) |
 | `resources/` | Endpoints generales, menú, modelos y utilidades compartidas (`read-api-error-message`, `busqueda-texto`) |
 | `services/` | Servicios HTTP y de dominio, planos, **no** dentro de cada módulo (por ejemplo el loader i18n en `translateloader.service.ts`) |
 | `utils/` | Funciones puras compartidas (`signal-bindings.util.ts`) |
@@ -33,11 +33,11 @@ i18n: `src/assets/i18n/<idioma>.json` (COMMON, TOOLBAR, LOGIN, PAGINATOR), `modu
 - `app.config.ts`: `provideBrowserGlobalErrorListeners()`, `provideZonelessChangeDetection()`, `provideRouter(routes)`, `provideHttpClient(withFetch(), withInterceptors([credentialsInterceptor, errorInterceptor]))` y la configuración de ngx-translate. Sin `provideAnimations()` salvo que un componente lo requiera.
 - Estado con signals (`signal`, `computed`, `input`, `output`, `model`, `viewChild`); `effect()` solo excepcional y comentado; sin `ChangeDetectorRef`.
 - Formularios con **Signal Forms** (`@angular/forms/signals`): modelo en `signal()`, `form(modelo, esquema)` y `[formField]`; controles propios con `FormValueControl`. Mientras la API sea experimental, versión menor de Angular fijada en `package.json`.
-- Alta en `app-<prefijo>-modal`, Guardar cierra el formulario y fechas con `app-<prefijo>-datepicker`.
-- Autenticación SAML: login a través de `service-auth` con canje de un código de un solo uso en `/auth/callback`; sesión en cookie `HttpOnly` de Passport. Menú servido por `service-auth`, con rutas que coinciden con `opciones_menu.ruta`. <!-- tech:laravel -->
+- Alta en `app-aaroncuattro-modal`, Guardar cierra el formulario y fechas con `app-aaroncuattro-datepicker`.
+- Autenticación: formulario de usuario y contraseña contra `service-auth`; sesión en cookie `HttpOnly`. No hay SAML. Menú servido por `service-auth`, con rutas que coinciden con `opciones_menu.ruta`. <!-- tech:laravel -->
 - Autenticación con login propio: formulario de usuario y contraseña, CSRF con `withXsrfConfiguration`, sesión en cookie `HttpOnly`; menú fijo por rol en `resources/menuClass.ts`. <!-- tech:login-propio -->
 - El front no lee ni guarda tokens; `credentialsInterceptor` envía `withCredentials: true` y `errorInterceptor` lleva a `/login` ante un 401. `AuthService.logout()` centraliza el cierre de sesión.
-- Variables de entorno: `src/environments/environment.ts` (producción, por defecto) y `environment.development.ts` (`production`, `endpoint` vacío, `timeout`, [RELLENAR: variables propias]). Sin secretos.
+- Variables de entorno: `src/environments/environment.ts` (producción, por defecto) y `environment.development.ts` (`production`, `endpoint` vacío, `timeout`). Sin secretos ni variables propias.
 - JSDoc en **español** en archivos nuevos de recursos, rutas agregadas y servicios transversales.
 
 ## Nunca
@@ -65,9 +65,9 @@ Detalle de la tecnología para los agentes que trabajan en el proyecto (no se us
 
 | Capa | Tecnología |
 |---|---|
-| Base | Angular [RELLENAR versión]: componentes standalone, Signals, zoneless (`provideZonelessChangeDetection`), `provideHttpClient(withFetch())`, sin SSR. TypeScript estricto |
+| Base | Angular 21: componentes standalone, Signals, zoneless (`provideZonelessChangeDetection`), `provideHttpClient(withFetch())`, sin SSR. TypeScript estricto |
 | Formularios | Signal Forms (`@angular/forms/signals`: `form()`, esquema de validación, `[formField]`). Sin `ngModel` ni Reactive Forms (regla `frontend/angular/formularios-modales.mdc`). Mientras la API sea experimental, versión menor fijada |
-| i18n | `@ngx-translate` con `CustomTranslateLoaderService`, JSON por módulo. Idiomas: [RELLENAR] |
+| i18n | `@ngx-translate` con `CustomTranslateLoaderService`, JSON por módulo. Idioma: `es`. No hay otro |
 | Tests | Vitest + Angular Testing Library |
 
 ### Estructura e índice de reglas
@@ -76,11 +76,11 @@ Angular (la de React y Vue está en su regla `componentes-estado.mdc`):
 
 ```
 src/app/
-├── components/   compartidos: <prefijo>-modal, <prefijo>-alert-dialog, <prefijo>-datepicker, spinner, grid-header-filter…
-├── directives/   <prefijo>AutofocusFirst…
+├── components/   compartidos: aaroncuattro-modal, aaroncuattro-alert-dialog, aaroncuattro-datepicker, spinner, grid-header-filter…
+├── directives/   aaroncuattroAutofocusFirst…
 ├── guards/       authGuard (reexportado como LoginGuard) y guards de permiso
-├── modules/      [RELLENAR: módulos del producto]
-├── pages/        login (SAML), auth-callback (canje del código), main (shell)[RELLENAR: páginas públicas, si las hay]
+├── modules/      administracion (usuarios) y presupuestos
+├── pages/        landing (pública), login (usuario y contraseña) y main (shell)
 ├── resources/    endpoints.ts general, menuClass, read-api-error-message, busqueda-texto, prevent-backspace-navigation, modelos compartidos
 ├── services/     servicios planos (no dentro de cada módulo): auth, toast, alert-dialog, shell-back-nav, language, translateloader…
 └── utils/        funciones puras compartidas (signal-bindings…)

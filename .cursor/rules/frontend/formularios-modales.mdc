@@ -6,14 +6,14 @@ alwaysApply: false
 
 # Formularios, fichas y modales
 
-Comportamiento, común a todos los fronts (Angular, React, Vue). Tokens y botones en `ui-base.mdc`; medidas y aspecto de cada clase (formularios, solo lectura, datepicker, tarjetas, modales, alertas y toasts) en `aspecto/formularios-modales.mdc`, que se adjunta al tocar hojas de estilo. Los nombres de componentes y servicios (`app-<prefijo>-modal`, `AlertDialogService`, `ToastService`…) y los fragmentos de código son los de Angular; en React y Vue se usan sus equivalentes, descritos en la regla `formularios-modales.mdc` de su tecnología.
+Comportamiento, común a todos los fronts (Angular, React, Vue). Tokens y botones en `ui-base.mdc`; medidas y aspecto de cada clase (formularios, solo lectura, datepicker, tarjetas, modales, alertas y toasts) en `aspecto/formularios-modales.mdc`, que se adjunta al tocar hojas de estilo. Los nombres de componentes y servicios (`app-aaroncuattro-modal`, `AlertDialogService`, `ToastService`…) y los fragmentos de código son los de Angular; en React y Vue se usan sus equivalentes, descritos en la regla `formularios-modales.mdc` de su tecnología.
 
 ## Formularios
 
 - Implementación del formulario: la regla `formularios-modales.mdc` de la tecnología del repo (Signal Forms en Angular, React Hook Form + Zod en React, VeeValidate + Zod en Vue). La validación vive en un único esquema y no se duplica el estado del formulario.
 - Al enviar, se usan los helpers de campos obligatorios del proyecto; los errores de validación se muestran como toast (~4 s).
 - Errores de API: siempre `readApiErrorMessage`, con fallback en el idioma por defecto. Nunca se parsea `error.message` a mano.
-- La etiqueta (`.<prefijo>-label`) va siempre encima del control, nunca solo como placeholder. Controles: `.<prefijo>-input`, `.<prefijo>-select`, `.<prefijo>-textarea` (textos de ~250 caracteres: `maxlength="250"` y contador visible), `.<prefijo>-checkbox`, `.<prefijo>-checklist`, `.<prefijo>-input-con-prefijo` y `.<prefijo>-list-search-input`.
+- La etiqueta (`.aaroncuattro-label`) va siempre encima del control, nunca solo como placeholder. Controles: `.aaroncuattro-input`, `.aaroncuattro-select`, `.aaroncuattro-textarea` (textos de ~250 caracteres: `maxlength="250"` y contador visible), `.aaroncuattro-checkbox`, `.aaroncuattro-checklist`, `.aaroncuattro-input-con-prefijo` y `.aaroncuattro-list-search-input`.
 - Filas de campos densas: 2 columnas o `--4`; un campo largo ocupa la fila entera; por debajo de 640 px, una columna.
 
 ### Solo lectura
@@ -23,23 +23,23 @@ No es un input con opacidad baja: tiene su propio aspecto.
 | Caso | Qué usar |
 |---|---|
 | `<input>` / `<textarea>` no editable | Atributo `readonly` + clase del control |
-| `<select>` no editable | `disabled` + `.<prefijo>-select` |
-| Texto suelto o píldora | `.<prefijo>-readonly` |
-| Código, identificador, fecha ISO | `+ .<prefijo>-readonly--mono` |
-| Varias líneas | `+ .<prefijo>-readonly--block` |
-| Bloque de metadatos o auditoría | `.<prefijo>-readonly-area` con `__grid`, `__item` y `__valor` |
+| `<select>` no editable | `disabled` + `.aaroncuattro-select` |
+| Texto suelto o píldora | `.aaroncuattro-readonly` |
+| Código, identificador, fecha ISO | `+ .aaroncuattro-readonly--mono` |
+| Varias líneas | `+ .aaroncuattro-readonly--block` |
+| Bloque de metadatos o auditoría | `.aaroncuattro-readonly-area` con `__grid`, `__item` y `__valor` |
 
-Excepciones: `.<prefijo>-input--calc` (total calculado) y el input del datepicker, que es `readonly` pero conserva el aspecto editable.
+Excepciones: `.aaroncuattro-input--calc` (total calculado) y el input del datepicker, que es `readonly` pero conserva el aspecto editable.
 
 ### Alta, edición y cierre
 
 | Pieza | Regla |
 |---|---|
 | Shell CRUD | Listado + `<router-outlet />` (`<Modulo>CrudShellComponent` o equivalente del módulo) |
-| Alta | Ruta hija `nuevo` con el formulario dentro de `app-<prefijo>-modal`, con el listado visible detrás |
-| Edición simple (catálogos de pocos campos: [RELLENAR]) | Ruta hija `:id/editar`, mismo patrón modal |
-| Ficha compleja (padre con grid hijo: [RELLENAR]) | Alta en modal ancho (`--wide`): datos + grid hijo en borrador local; al guardar crea el padre y luego los hijos. Edición en página: ruta hermana `…/:id/editar` que sustituye al listado |
-| Submodal anidado (fila de un grid hijo: [RELLENAR]) | Host `--nested`; su Guardar solo cierra el submodal |
+| Alta | Ruta hija `nuevo` con el formulario dentro de `app-aaroncuattro-modal`, con el listado visible detrás |
+| Edición simple (usuario) | Ruta hija `:id/editar`, mismo patrón modal |
+| Ficha compleja (presupuesto con líneas) | Alta en modal ancho (`--wide`): datos + grid hijo en borrador local; al guardar crea el padre y luego los hijos. Edición en página: ruta hermana `…/:id/editar` que sustituye al listado |
+| Submodal anidado (línea de presupuesto) | Host `--nested`; su Guardar solo cierra el submodal |
 | Cierre | Cancelar, ✕, Escape u overlay → `navigateByUrl` al listado |
 
 **Guardar cierra el formulario (norma fija):** tras un guardado correcto se muestra el toast de éxito y el formulario se cierra siempre, volviendo al listado (en submodales, solo se cierra el submodal). Una alta de ficha compleja vuelve al listado, no abre la ficha de edición.
@@ -47,35 +47,35 @@ Excepciones: `.<prefijo>-input--calc` (total calculado) y el input del datepicke
 ### Fechas
 
 En todo formulario con una fecha:
-1. `app-<prefijo>-datepicker`, nunca `type="date"` nativo ni el datepicker de Material: `<app-<prefijo>-datepicker inputId="fi" [formField]="filtroForm.fechaInicial" />`.
+1. `app-aaroncuattro-datepicker`, nunca `type="date"` nativo ni el datepicker de Material: `<app-aaroncuattro-datepicker inputId="fi" [formField]="filtroForm.fechaInicial" />`.
 2. Input + botón con icono de calendario a la derecha que abre el popup.
 3. Valor en modelo y API `YYYY-MM-DD`; en pantalla `dd/mm/aaaa`.
 4. Escape con el calendario abierto cierra el calendario (no el modal); un clic fuera también.
 
 ### Foco y teclado
 
-- Al abrir cualquier formulario, el cursor queda en el primer `input` / `select` / `textarea` editable. En modal lo hace `app-<prefijo>-modal` (input `autofocus`, por defecto `true`); en ficha de página y login, la directiva `<prefijo>AutofocusFirst` en el contenedor.
+- Al abrir cualquier formulario, el cursor queda en el primer `input` / `select` / `textarea` editable. En modal lo hace `app-aaroncuattro-modal` (input `autofocus`, por defecto `true`); en ficha de página y login, la directiva `aaroncuattroAutofocusFirst` en el contenedor.
 - Escribir o borrar en un campo nunca cierra el modal ni navega atrás:
   - el overlay solo cierra si el `pointerdown` **empezó** en el overlay;
   - guard global `preventBackspaceNavigation` (`resources/prevent-backspace-navigation.ts`, registrado en el componente raíz);
-  - Escape lo gestiona **solo** `app-<prefijo>-modal`: las fichas modales no añaden `@HostListener('document:keydown.escape')`.
+  - Escape lo gestiona **solo** `app-aaroncuattro-modal`: las fichas modales no añaden `@HostListener('document:keydown.escape')`.
 
 ## Fichas de página
 
 - El «Volver» vive en la cabecera del shell: `this.shellBack.set('← Volver al listado', '/main/…')` al entrar y `this.destroyRef.onDestroy(() => this.shellBack.clear())`.
-- Estructura: cabecera fija (título, metadatos y botones en la misma fila), tarjeta de ficha (`.<prefijo>-card--ficha`) con pestañas fijas y cuerpo que crece (`.<prefijo>-ficha-body`); si hay grid, el scroll y su pie quedan dentro de esa región.
+- Estructura: cabecera fija (título, metadatos y botones en la misma fila), tarjeta de ficha (`.aaroncuattro-card--ficha`) con pestañas fijas y cuerpo que crece (`.aaroncuattro-ficha-body`); si hay grid, el scroll y su pie quedan dentro de esa región.
 
 ## Modales y avisos
 
-- Un único componente de modal, `app-<prefijo>-modal`: centrado al abrir, arrastrable desde la cabecera, cuerpo con scroll propio. Se cierra con ✕, Escape y clic en el overlay (solo con el gesto completo en el overlay). El título se proyecta con el atributo `modalTitle`. Variantes del host: `--wide`, `--fullscreen` y `--nested`.
+- Un único componente de modal, `app-aaroncuattro-modal`: centrado al abrir, arrastrable desde la cabecera, cuerpo con scroll propio. Se cierra con ✕, Escape y clic en el overlay (solo con el gesto completo en el overlay). El título se proyecta con el atributo `modalTitle`. Variantes del host: `--wide`, `--fullscreen` y `--nested`.
 
 ```html
-<app-<prefijo>-modal tituloId="mi-titulo" (cerrar)="cancelar()">
-  <h1 modalTitle class="<prefijo>-modal-heading">Título</h1>
+<app-aaroncuattro-modal tituloId="mi-titulo" (cerrar)="cancelar()">
+  <h1 modalTitle class="aaroncuattro-modal-heading">Título</h1>
   <!-- cuerpo: el modal enfoca el primer campo -->
-</app-<prefijo>-modal>
+</app-aaroncuattro-modal>
 ```
 
 - El modal es para altas, ediciones cortas y diálogos. Las fichas de edición con pestañas van en la vista central.
-- Borrado bloqueado por dependencias: `AlertDialogService` (`alert.noSePuedeEliminar(mensaje)` o `alert.mostrar(mensaje, titulo)`) con `app-<prefijo>-alert-dialog`. Aviso centrado que solo se cierra con **Entendido** (Enter y Escape también confirman); el clic fuera no lo cierra. Nunca un toast.
+- Borrado bloqueado por dependencias: `AlertDialogService` (`alert.noSePuedeEliminar(mensaje)` o `alert.mostrar(mensaje, titulo)`) con `app-aaroncuattro-alert-dialog`. Aviso centrado que solo se cierra con **Entendido** (Enter y Escape también confirman); el clic fuera no lo cierra. Nunca un toast.
 - Toasts (`ToastService`) para éxito (`-exito`, `role="status"`), aviso (`-aviso`, `role="status"`) y error operativo (`-error`, `role="alert"`); contenedor global arriba a la derecha.

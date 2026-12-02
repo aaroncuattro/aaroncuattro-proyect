@@ -1,6 +1,6 @@
 ---
 description: "Variante Laravel: API REST de los servicios Laravel: rutas, listados, filtros, respuestas, errores y validación"
-globs: backend/**/app/Http/**, backend/**/routes/**
+globs: backend/aaroncuattro-service-auth/**/app/Http/**, backend/aaroncuattro-service-auth/**/routes/**
 alwaysApply: false
 ---
 
@@ -16,7 +16,7 @@ Contratos vigentes en `.cursor/context/08-contratos.md`.
 - Listados: búsqueda, filtros, orden y paginación en servidor con los parámetros que usa el front (`frontend/listados-crud.mdc`): `search`, `filtro_in[col]=a||b` (valores marcados en el AutoFilter), `filtro_texto[col]=operador:valor` (igual, distinto, contiene, no contiene, empieza, termina, vacío, no vacío), `sort_by`, `sort_dir`, `page`, `per_page`, más la inclusión de inactivos. `GET …/valores-filtro?columna=` devuelve los valores distintos de una columna, incluidos los vacíos. Búsqueda de texto con `App\Support\BusquedaTexto`, sin distinguir mayúsculas ni acentos.
 - Controladores en `app/Http/Controllers/Api/<Dominio>/`. Los CRUD de catálogo heredan de un controlador base común del servicio (`Api/<Dominio>/Concerns/<Dominio>ResourceController`), que define modelo, búsqueda, reglas, orden por defecto, máximo por página y bloqueo de borrado. Lógica en `app/Services/` y utilidades puras en `app/Support/`.
 - Respuesta: éxito `{ "data": ... }`; error `{ "message": "..." }` con su código HTTP; validación 422 de Laravel con `errors`. Bajo `api/*` las excepciones salen siempre en JSON y no hay redirección a login.
-- Permisos en rutas: toda ruta de negocio va tras el middleware de sesión y permisos del servicio; `DELETE` solo para `admin_global`; públicas solo las que lista `auth-permisos.mdc` («Permisos»). Flujo SAML, cookie, RBAC y menú en `laravel/auth-permisos.mdc` (se adjunta al tocar middleware, políticas y configuración de autenticación).
+- Permisos en rutas: toda ruta de negocio va tras el middleware de sesión y permisos del servicio; `DELETE` de datos de negocio solo para `superuser`; el `admin` también puede borrar cuentas `user` de su empresa, nunca a otro `admin` (`laravel/auth-permisos.mdc`); públicas solo las que lista `auth-permisos.mdc` («Permisos»). Login con contraseña hasheada, cookie, RBAC y menú en `laravel/auth-permisos.mdc` (se adjunta al tocar middleware, políticas y configuración de autenticación). No hay SAML.
 - Borrado con dependencias: 409 o 422 con `message` legible («No se puede eliminar: hay N…»); el front lo muestra con la alerta «Entendido».
 - Validación con `$request->validate(...)` o `reglasValidacion()`. Mensajes en el idioma y tratamiento de `.cursor/context/09-identidad.md`.
 - Importaciones CSV: siempre a UTF-8 con `App\Support\CsvEncoding` (regla `csv-import-utf8.mdc`).

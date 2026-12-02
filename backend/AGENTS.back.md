@@ -1,4 +1,4 @@
-# Zona backend — [Nombre del proyecto]
+# Zona backend — aaroncuattro
 
 Límites/repos: `.cursor/context/02-repositorios.md`. Normas de servidor: reglas `.cursor/rules/backend/` (índice en `06-backend.md`); contratos: `08-contratos.md`; datos: `07-datos.md`. Cada repo clonado bajo `backend/<repo>/` tiene su guía en `backend/config-repos-back/AGENTS.<nombre>.md`. `config-repos-back/` no es un repo de código.
 
@@ -6,7 +6,7 @@ Si falta un dato o está en `RELLENAR`, pregunta al Capitán. Brigada Toye edita
 
 ## Tecnología de cada backend
 
-Las tecnologías posibles son las que despliega la biblioteca de CI/CD: tabla en `.cursor/context/01-stack.md`. Laravel usa el patrón de identidad de la compañía (SAML y Passport, menú administrado); Flask, FastAPI y Node.js, login propio (sesión por cookie y CSRF, menú fijo por rol). Lo específico de cada tecnología está en `.cursor/context/stacks/<tecnología>.md` y en sus reglas `.cursor/rules/backend/<tecnología>/`. Lo normal es que todos los servicios compartan patrón de identidad.
+La plataforma integradora es Laravel (`aaroncuattro-service-auth` y los servicios de plataforma que se añadan). Cada microservicio es FastAPI, con su base de datos, sin login: valida el token de Passport emitido por `service-auth`. No hay SAML. Detalle en `.cursor/context/01-stack.md`. Lo específico de cada tecnología está en `.cursor/context/stacks/<tecnología>.md` y en sus reglas `.cursor/rules/backend/<tecnología>/`.
 
 Normas comunes del login propio: `.cursor/rules/backend/login-propio/`. <!-- tech:login-propio -->
 
@@ -19,19 +19,19 @@ Alta de un repo de backend (lo prepara Buck; lo aprueba el usuario, porque cambi
 
 | Servicio | Rutas | Responsabilidad |
 |---|---|---|
-| `<proyecto>-service-auth` | `/api/*`; gateway `/service-auth` (local: `127.0.0.1:[RELLENAR puerto]`) | Identidad, sesión, usuarios, roles y permisos (con Laravel, también el menú administrado de toda la aplicación). Dueño de la BD de auth |
-| `[RELLENAR]` | `/api/*`; gateway `/service-[RELLENAR]` (local: `127.0.0.1:[RELLENAR puerto]`) | [RELLENAR]. Dueño de su BD de dominio; lee identidad de la BD de auth en solo lectura |
-| `<proyecto>-db` | — | Componente `db` del stack: PostgreSQL, SQL de primer arranque, fixture de CI. Sin lógica de app (guía `AGENTS.<proyecto>-db.md`, desde `AGENTS.proyecto-db.md`) |
-| `<proyecto>-gateway` | nginx | Componente `gateway` del stack: mapa de rutas público. Sin lógica de app (guía `AGENTS.<proyecto>-gateway.md`, desde `AGENTS.proyecto-gateway.md`) |
+| `aaroncuattro-service-auth` | `/api/*`; prefijo `/service-auth` (local: `127.0.0.1:5001`) | Identidad, sesión, usuarios, roles y permisos, y el menú de toda la aplicación. Dueño de la BD de auth |
+| `aaroncuattro-microservice-generador-de-presupuestos` | `/api/*`; prefijo `/microservice-generador-de-presupuestos` (local: `127.0.0.1:5002`) | Generador de presupuestos. Dueño de su BD; lee la identidad en solo lectura |
+| `aaroncuattro-db` | — | Componente `db` del stack: PostgreSQL, SQL de primer arranque, fixture de CI. Sin lógica de app (guía `AGENTS.aaroncuattro-db.md`, desde `AGENTS.proyecto-db.md`) |
+| `aaroncuattro-gateway` | nginx | Componente `gateway` del stack: mapa de rutas público. Sin lógica de app (guía `AGENTS.aaroncuattro-gateway.md`, desde `AGENTS.proyecto-gateway.md`) |
 
 Contrato y autenticación según la tecnología (`06-backend.md`, `08-contratos.md`). Mensajes en el idioma y tratamiento de `09-identidad.md`. Ramas: `<tipo>/<descripcion>` → `develop` → `main` (`hotfix/` desde `main`); sin `master` (`02-repositorios.md`). Arranque local: `node local-dev/start.mjs --backend=<id>` desde la raíz (contra la BD de PRE por túnel, `DB_COMPARTIDA=true`; `--db` solo para el fixture); cada backend se registra en `local-dev/services.json` (`local-dev/README.md`). Despliegue y contenedor (salud `/api/health`, BD `db`): `14-stack-despliegue.md`; ramas, PR y `deploy/`: `13-ci-cd-metodologia.md`.
 
 ## Intervención
 
 - Lipton interviene antes de Toye si cambia el esquema de cualquier BD. Cada esquema solo se cambia desde su servicio dueño (`07-datos.md`).
-- Wild Bill interviene en identidad (SAML y tokens, o login, sesión y CSRF), roles y permisos, formularios, archivos subidos, endpoints públicos o dependencias nuevas.
+- Wild Bill interviene en identidad (login, contraseñas hasheadas, sesión y CSRF), roles y permisos, formularios, archivos subidos, endpoints públicos o dependencias nuevas.
 - Tab prueba cada cambio con el `test.command` del repo (`.cursor/context/stacks/<tecnología>.md`) y entrega los resultados según `11-convenciones.md`. Si falta un dato, no inventa comando ni envío.
-- Buck atiende `local-dev/`, `.env.example`, el fixture de `<proyecto>-db`, el mapa del gateway (con Wild Bill) y la coherencia con la biblioteca de CI/CD; no supone destinos ni credenciales ni aplica SQL en servidor.
+- Buck atiende `local-dev/`, `.env.example`, el fixture de `aaroncuattro-db`, el mapa del gateway (con Wild Bill) y la coherencia con la biblioteca de CI/CD; no supone destinos ni credenciales ni aplica SQL en servidor.
 
 ## No tocar
 

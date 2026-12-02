@@ -1,6 +1,6 @@
 ---
 description: "Componentes standalone, estado con signals, effect excepcional, búsqueda de texto y estructura de pantalla"
-globs: frontend/**/*.component.ts, frontend/**/utils/**, frontend/**/models/**
+globs: frontend/aaroncuattro-app-web-client/**/*.component.ts, frontend/aaroncuattro-app-movil-client/**/*.component.ts, frontend/aaroncuattro-app-web-client/**/utils/**, frontend/aaroncuattro-app-movil-client/**/utils/**, frontend/aaroncuattro-app-web-client/**/models/**, frontend/aaroncuattro-app-movil-client/**/models/**
 alwaysApply: false
 ---
 
@@ -28,5 +28,5 @@ Pantalla con lógica anexa: un único `*.component.ts` + `*.component.html` (+ `
 - `effect()` nunca para cargar listados o fichas, calcular estados derivados ni lógica de negocio. Sin `allowSignalWrites: true`.
 - Suscripciones con `takeUntilDestroyed(destroyRef)` en `ngOnInit`; inyectar `DestroyRef` e `Injector` cuando se use `toObservable` fuera del constructor. Utilidades compartidas en `utils/signal-bindings.util.ts` (`bindOnRisingEdge`, `bindOnFallingEdge`, `bindSignalChanges`).
 - Prohibidos `ChangeDetectorRef` y `markForCheck()`, y `router.navigate()` para «refrescar».
-- Carga de listados: signal + `.<prefijo>-grid-loading`. Operaciones bloqueantes: `<app-spinner>`.
+- Carga de listados: signal + `.aaroncuattro-grid-loading`. Operaciones bloqueantes: `<app-spinner>`.
 - Búsquedas de texto (listados, AutoFilter, buscadores de modales y catálogos): **siempre** `coincideBusqueda` / `normalizarParaBusqueda` (`resources/busqueda-texto.ts`: NFD, sin marcas, minúsculas). Nunca `toLowerCase()` + `includes` a mano. `café` ≡ `CAFE` ≡ `Cafe`.

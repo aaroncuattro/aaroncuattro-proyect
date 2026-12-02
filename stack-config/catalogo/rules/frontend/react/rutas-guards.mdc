@@ -11,7 +11,7 @@ Regla de la tecnología **React**. Rutas en 3 niveles y guards, norma común de 
 ## Rutas
 
 React Router [RELLENAR versión] con `createBrowserRouter`, en tres niveles:
-1. `router/index.tsx`: rutas públicas (`login` y, en el patrón Laravel, `auth/callback`; [RELLENAR: páginas públicas]) y `main` con el layout del shell envuelto en `<RequireAuth>` y `children: modulesRoutes`.
+1. `router/index.tsx`: rutas públicas (`login` y la web de presentación de aaroncuattro) y `main` con el layout del shell envuelto en `<RequireAuth>` y `children: modulesRoutes`. No hay `auth/callback`.
 2. `modules/modules.routes.tsx`: spread de las rutas de todos los módulos.
 3. `modules/<modulo>/<modulo>.routes.tsx`: export camelCase (`<modulo>Routes`) con path prefijado (`<modulo>/<slug>`), de modo que la URL queda `/main/<modulo>/…`. Modales de alta y edición como rutas hijas (`nuevo`, `:id/editar`).
 

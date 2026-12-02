@@ -1,9 +1,8 @@
 {
-  "_comentario": "Catálogo del arranque local. Lo rellena node stack-config/configurar.mjs (una entrada por repo de stack-config/stack.json); estas entradas son ejemplos de cada runtime y se sustituyen al configurar.",
   "publicOrigin": "https://127.0.0.1:4200",
   "skipDirs": [
-    "[RELLENAR: proyecto]-db",
-    "[RELLENAR: proyecto]-gateway"
+    "aaroncuattro-db",
+    "aaroncuattro-gateway"
   ],
   "tunnel": {
     "localPort": 5433,
@@ -12,7 +11,7 @@
   },
   "database": {
     "id": "postgres-dev",
-    "path": "backend/[RELLENAR: proyecto]-db/fixtures/postgres-dev",
+    "path": "backend/aaroncuattro-db/fixtures/postgres-dev",
     "engine": "postgres",
     "startWhen": "flag-db",
     "port": 5432
@@ -23,23 +22,23 @@
       "bitwarden": {
         "items": {
           "SSH_HOST": {
-            "item": "[RELLENAR: Nombre del proyecto] PRE SSH",
+            "item": "aaroncuattro PRE SSH",
             "field": "uri"
           },
           "SSH_PORT": {
-            "item": "[RELLENAR: Nombre del proyecto] PRE SSH",
+            "item": "aaroncuattro PRE SSH",
             "field": "port"
           },
           "SSH_USER": {
-            "item": "[RELLENAR: Nombre del proyecto] PRE SSH",
+            "item": "aaroncuattro PRE SSH",
             "field": "username"
           },
-          "[RELLENAR: SERVICIO LARAVEL]_POSTGRES_PASSWORD": {
-            "item": "[RELLENAR: Nombre del proyecto] [RELLENAR: servicio laravel] postgres",
+          "AUTH_POSTGRES_PASSWORD": {
+            "item": "aaroncuattro service-auth postgres",
             "field": "password"
           },
-          "[RELLENAR: SERVICIO FLASK]_POSTGRES_PASSWORD": {
-            "item": "[RELLENAR: Nombre del proyecto] [RELLENAR: servicio flask] postgres",
+          "MICROSERVICE_GENERADOR_DE_PRESUPUESTOS_POSTGRES_PASSWORD": {
+            "item": "aaroncuattro microservice-generador-de-presupuestos postgres",
             "field": "password"
           }
         }
@@ -47,23 +46,23 @@
       "keepass": {
         "items": {
           "SSH_HOST": {
-            "entry": "[RELLENAR: Nombre del proyecto] PRE SSH",
+            "entry": "aaroncuattro PRE SSH",
             "attribute": "URL"
           },
           "SSH_PORT": {
-            "entry": "[RELLENAR: Nombre del proyecto] PRE SSH",
+            "entry": "aaroncuattro PRE SSH",
             "attribute": "Notes"
           },
           "SSH_USER": {
-            "entry": "[RELLENAR: Nombre del proyecto] PRE SSH",
+            "entry": "aaroncuattro PRE SSH",
             "attribute": "UserName"
           },
-          "[RELLENAR: SERVICIO LARAVEL]_POSTGRES_PASSWORD": {
-            "entry": "[RELLENAR: Nombre del proyecto] [RELLENAR: servicio laravel] postgres",
+          "AUTH_POSTGRES_PASSWORD": {
+            "entry": "aaroncuattro service-auth postgres",
             "attribute": "Password"
           },
-          "[RELLENAR: SERVICIO FLASK]_POSTGRES_PASSWORD": {
-            "entry": "[RELLENAR: Nombre del proyecto] [RELLENAR: servicio flask] postgres",
+          "MICROSERVICE_GENERADOR_DE_PRESUPUESTOS_POSTGRES_PASSWORD": {
+            "entry": "aaroncuattro microservice-generador-de-presupuestos postgres",
             "attribute": "Password"
           }
         }
@@ -72,107 +71,51 @@
   },
   "backends": [
     {
-      "id": "[RELLENAR: id laravel]",
+      "id": "auth",
       "runtime": "laravel",
-      "path": "backend/[RELLENAR: proyecto]-service-[RELLENAR: servicio laravel]",
+      "path": "backend/aaroncuattro-service-auth",
       "port": 5001,
-      "prefix": "/service-[RELLENAR: servicio laravel]",
+      "prefix": "/service-auth",
       "localTarget": "http://127.0.0.1:5001/api",
-      "preTarget": "https://[RELLENAR: host PRE]/service-[RELLENAR: servicio laravel]",
+      "preTarget": "https://aaroncuattro.com/service-auth",
       "envDefaults": {
         "DB_CONNECTION": "pgsql",
-        "DB_DATABASE": "[RELLENAR: proyecto]-[RELLENAR: servicio laravel]",
-        "DB_USERNAME": "[RELLENAR: proyecto]_[RELLENAR: servicio laravel]",
-        "TZ": "[RELLENAR: p. ej. Europe/Madrid]"
+        "DB_DATABASE": "aaroncuattro-auth",
+        "DB_USERNAME": "aaroncuattro_auth",
+        "TZ": "Europe/Madrid"
       },
       "secretEnv": {
         "DB_PASSWORD": [
-          "[RELLENAR: SERVICIO LARAVEL]_POSTGRES_PASSWORD",
-          "POSTGRES_[RELLENAR: SERVICIO LARAVEL]_PASSWORD",
+          "AUTH_POSTGRES_PASSWORD",
+          "POSTGRES_AUTH_PASSWORD",
           "POSTGRES_PASSWORD"
         ]
       },
       "requiredEnv": [
         "DB_DATABASE",
         "DB_USERNAME",
-        "DB_PASSWORD",
-        "APP_KEY"
+        "DB_PASSWORD"
       ]
     },
     {
-      "id": "[RELLENAR: id flask]",
-      "runtime": "flask",
-      "path": "backend/[RELLENAR: proyecto]-service-[RELLENAR: servicio flask]",
-      "port": 5002,
-      "prefix": "/service-[RELLENAR: servicio flask]",
-      "localTarget": "http://127.0.0.1:5002/api",
-      "preTarget": "https://[RELLENAR: host PRE]/service-[RELLENAR: servicio flask]",
-      "envDefaults": {
-        "POSTGRES_DB": "[RELLENAR: proyecto]-[RELLENAR: servicio flask]",
-        "POSTGRES_USER": "[RELLENAR: proyecto]_[RELLENAR: servicio flask]",
-        "SESSION_SECURE": "1",
-        "FLASK_DEBUG": "0",
-        "TZ": "[RELLENAR: p. ej. Europe/Madrid]"
-      },
-      "secretEnv": {
-        "POSTGRES_PASSWORD": [
-          "[RELLENAR: SERVICIO FLASK]_POSTGRES_PASSWORD",
-          "POSTGRES_[RELLENAR: SERVICIO FLASK]_PASSWORD",
-          "POSTGRES_PASSWORD"
-        ]
-      },
-      "requiredEnv": [
-        "POSTGRES_USER",
-        "POSTGRES_DB",
-        "POSTGRES_PASSWORD",
-        "SESSION_SECURE"
-      ]
-    },
-    {
-      "id": "[RELLENAR: id fastapi]",
+      "id": "microservice-generador-de-presupuestos",
       "runtime": "fastapi",
-      "path": "backend/[RELLENAR: proyecto]-service-[RELLENAR: servicio fastapi]",
-      "port": 5003,
-      "prefix": "/service-[RELLENAR: servicio fastapi]",
-      "localTarget": "http://127.0.0.1:5003/api",
-      "preTarget": "https://[RELLENAR: host PRE]/service-[RELLENAR: servicio fastapi]",
+      "path": "backend/aaroncuattro-microservice-generador-de-presupuestos",
+      "port": 5002,
+      "prefix": "/microservice-generador-de-presupuestos",
+      "localTarget": "http://127.0.0.1:5002/api",
+      "preTarget": "https://aaroncuattro.com/microservice-generador-de-presupuestos",
       "entry": "main:app",
       "envDefaults": {
-        "POSTGRES_DB": "[RELLENAR: proyecto]-[RELLENAR: servicio fastapi]",
-        "POSTGRES_USER": "[RELLENAR: proyecto]_[RELLENAR: servicio fastapi]",
+        "POSTGRES_DB": "aaroncuattro-microservice-generador-de-presupuestos",
+        "POSTGRES_USER": "aaroncuattro_microservice_generador_de_presupuestos",
         "SESSION_SECURE": "1",
-        "TZ": "[RELLENAR: p. ej. Europe/Madrid]"
+        "TZ": "Europe/Madrid"
       },
       "secretEnv": {
         "POSTGRES_PASSWORD": [
-          "[RELLENAR: SERVICIO FASTAPI]_POSTGRES_PASSWORD",
-          "POSTGRES_PASSWORD"
-        ]
-      },
-      "requiredEnv": [
-        "POSTGRES_USER",
-        "POSTGRES_DB",
-        "POSTGRES_PASSWORD"
-      ]
-    },
-    {
-      "id": "[RELLENAR: id nodejs]",
-      "runtime": "nodejs",
-      "path": "backend/[RELLENAR: proyecto]-service-[RELLENAR: servicio nodejs]",
-      "port": 5004,
-      "prefix": "/service-[RELLENAR: servicio nodejs]",
-      "localTarget": "http://127.0.0.1:5004/api",
-      "preTarget": "https://[RELLENAR: host PRE]/service-[RELLENAR: servicio nodejs]",
-      "entry": "src/server.js",
-      "envDefaults": {
-        "POSTGRES_DB": "[RELLENAR: proyecto]-[RELLENAR: servicio nodejs]",
-        "POSTGRES_USER": "[RELLENAR: proyecto]_[RELLENAR: servicio nodejs]",
-        "SESSION_SECURE": "1",
-        "TZ": "[RELLENAR: p. ej. Europe/Madrid]"
-      },
-      "secretEnv": {
-        "POSTGRES_PASSWORD": [
-          "[RELLENAR: SERVICIO NODEJS]_POSTGRES_PASSWORD",
+          "MICROSERVICE_GENERADOR_DE_PRESUPUESTOS_POSTGRES_PASSWORD",
+          "POSTGRES_MICROSERVICE_GENERADOR_DE_PRESUPUESTOS_PASSWORD",
           "POSTGRES_PASSWORD"
         ]
       },
@@ -185,9 +128,9 @@
   ],
   "frontends": [
     {
-      "id": "web",
+      "id": "app-web-client",
       "runtime": "angular",
-      "path": "frontend/[RELLENAR: repo angular]",
+      "path": "frontend/aaroncuattro-app-web-client",
       "port": 4200,
       "needsDevProxy": true,
       "serveArgs": [
@@ -200,31 +143,18 @@
       ]
     },
     {
-      "id": "[RELLENAR: id react]",
-      "runtime": "react",
-      "path": "frontend/[RELLENAR: repo react]",
-      "port": 5173,
+      "id": "app-movil-client",
+      "runtime": "angular",
+      "path": "frontend/aaroncuattro-app-movil-client",
+      "port": 4201,
       "needsDevProxy": true,
       "serveArgs": [
+        "serve",
+        "--ssl",
         "--host",
         "127.0.0.1",
         "--port",
-        "5173",
-        "--strictPort"
-      ]
-    },
-    {
-      "id": "[RELLENAR: id vue]",
-      "runtime": "vue",
-      "path": "frontend/[RELLENAR: repo vue]",
-      "port": 5174,
-      "needsDevProxy": true,
-      "serveArgs": [
-        "--host",
-        "127.0.0.1",
-        "--port",
-        "5174",
-        "--strictPort"
+        "4201"
       ]
     }
   ]

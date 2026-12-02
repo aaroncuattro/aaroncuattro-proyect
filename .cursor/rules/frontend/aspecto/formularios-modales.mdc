@@ -12,13 +12,13 @@ Medidas y aspecto de las clases de la norma `../formularios-modales.mdc` (común
 
 | Clase | Aspecto |
 |---|---|
-| `.<prefijo>-label` | Bloque, `0.8125rem`, 600, muted, `margin-bottom: 0.25rem` |
-| `.<prefijo>-input`, `.<prefijo>-select` | Ancho 100 %, fondo elevated, texto, borde 1 px, radio `0.5rem`, padding `0.5rem 0.75rem`, `0.875rem`; foco con borde primario y `outline: none`; transición del borde `0.15s` |
-| `.<prefijo>-textarea` | Como el input, `min-height: 6.5rem`, `resize: vertical`, `line-height: 1.4`; `--compact` con `2.75rem` |
-| `.<prefijo>-checkbox` | `1.05rem`, `accent-color` primario; en línea con su texto (`gap: 0.4rem`–`0.5rem`) |
-| `.<prefijo>-checklist` | Caja con borde, radio `0.5rem`, fondo `--<prefijo>-bg`, padding `0.5rem 0.65rem`, `max-height: 8rem` con scroll; ítems (`__item`) en wrap con `gap: 0.35rem 1rem` |
-| `.<prefijo>-input-con-prefijo` | Una sola caja con borde; prefijo (`__prefijo`) elevated-2, peso 700, `tabular-nums`, borde derecho; foco del conjunto con borde primario y outline primario al 35 %; alto mínimo `2.375rem` (por ejemplo, un año fijo delante de un nombre) |
-| `.<prefijo>-list-search-input` | Input con `max-width: 20rem` y borde siempre primario |
+| `.aaroncuattro-label` | Bloque, `0.8125rem`, 600, muted, `margin-bottom: 0.25rem` |
+| `.aaroncuattro-input`, `.aaroncuattro-select` | Ancho 100 %, fondo elevated, texto, borde 1 px, radio `0.5rem`, padding `0.5rem 0.75rem`, `0.875rem`; foco con borde primario y `outline: none`; transición del borde `0.15s` |
+| `.aaroncuattro-textarea` | Como el input, `min-height: 6.5rem`, `resize: vertical`, `line-height: 1.4`; `--compact` con `2.75rem` |
+| `.aaroncuattro-checkbox` | `1.05rem`, `accent-color` primario; en línea con su texto (`gap: 0.4rem`–`0.5rem`) |
+| `.aaroncuattro-checklist` | Caja con borde, radio `0.5rem`, fondo `--aaroncuattro-bg`, padding `0.5rem 0.65rem`, `max-height: 8rem` con scroll; ítems (`__item`) en wrap con `gap: 0.35rem 1rem` |
+| `.aaroncuattro-input-con-prefijo` | Una sola caja con borde; prefijo (`__prefijo`) elevated-2, peso 700, `tabular-nums`, borde derecho; foco del conjunto con borde primario y outline primario al 35 %; alto mínimo `2.375rem` (por ejemplo, un año fijo delante de un nombre) |
+| `.aaroncuattro-list-search-input` | Input con `max-width: 20rem` y borde siempre primario |
 
 Filas de campos densas: columna con `gap: 0.55rem`; fila de 2 columnas o `--4` (4 × `minmax(0, 1fr)`, `gap: 0.55rem 0.65rem`, alineadas al final); un campo largo ocupa `grid-column: 1 / -1`; por debajo de 640 px, una columna. El checkbox «Activo» de una cabecera se alinea al fondo con ancho mínimo `3.5rem`.
 
@@ -28,29 +28,29 @@ Fondo elevated-2, texto muted, borde normal, `cursor: default`.
 
 | Clase | Aspecto |
 |---|---|
-| `.<prefijo>-readonly` | Flex centrado, alto mínimo `2.35rem`, padding `0.5rem 0.75rem`, radio `0.5rem` |
-| `.<prefijo>-readonly-area` | Padding `0.75rem 0.85rem`, radio `0.55rem`; `__grid` en 2 columnas (`gap: 0.65rem 0.85rem`; 1 bajo 640 px); `__valor` con peso 600 |
-| `.<prefijo>-input--calc` | Fondo primario al 16 %, texto primario, peso 600 |
+| `.aaroncuattro-readonly` | Flex centrado, alto mínimo `2.35rem`, padding `0.5rem 0.75rem`, radio `0.5rem` |
+| `.aaroncuattro-readonly-area` | Padding `0.75rem 0.85rem`, radio `0.55rem`; `__grid` en 2 columnas (`gap: 0.65rem 0.85rem`; 1 bajo 640 px); `__valor` con peso 600 |
+| `.aaroncuattro-input--calc` | Fondo primario al 16 %, texto primario, peso 600 |
 | Input del datepicker | `readonly` con aspecto editable y cursor pointer |
 
 ## Datepicker
 
-`.<prefijo>-datepicker*`: campo a ancho completo con `padding-right: 2.5rem`; botón de calendario absoluto a la derecha (2×2rem, muted; hover primario con fondo al 14 %); popup `position: fixed`, `z-index: 80`, ancho `17.5rem`, padding `0.75rem`, radio `0.75rem`, elevated, borde y sombra; navegación de mes con título `0.875rem` 600 y botones de 1.85rem; rejilla de 7 columnas (`gap: 0.15rem`, celdas mínimas de 1.85rem, radio `0.375rem`, `0.8rem`); hoy con anillo interior primario de 1 px; seleccionado con fondo primario, texto `--<prefijo>-primary-contrast` y peso 700; días de otro mes muted a opacidad 0.45; pie con enlace «Hoy» primario (`0.8rem`, 600); deshabilitado a opacidad 0.65. Cabecera de días a `0.7rem`, 600, muted. Dentro de un modal, el modal y su cuerpo pasan a `overflow: visible`.
+`.aaroncuattro-datepicker*`: campo a ancho completo con `padding-right: 2.5rem`; botón de calendario absoluto a la derecha (2×2rem, muted; hover primario con fondo al 14 %); popup `position: fixed`, `z-index: 80`, ancho `17.5rem`, padding `0.75rem`, radio `0.75rem`, elevated, borde y sombra; navegación de mes con título `0.875rem` 600 y botones de 1.85rem; rejilla de 7 columnas (`gap: 0.15rem`, celdas mínimas de 1.85rem, radio `0.375rem`, `0.8rem`); hoy con anillo interior primario de 1 px; seleccionado con fondo primario, texto `--aaroncuattro-primary-contrast` y peso 700; días de otro mes muted a opacidad 0.45; pie con enlace «Hoy» primario (`0.8rem`, 600); deshabilitado a opacidad 0.65. Cabecera de días a `0.7rem`, 600, muted. Dentro de un modal, el modal y su cuerpo pasan a `overflow: visible`.
 
 ## Tarjetas y fichas
 
-- `.<prefijo>-card`: elevated, borde, radio `0.75rem`, sombra.
-- `.<prefijo>-card--ficha`: columna flex que ocupa el alto libre, `margin-top: 0.75rem`, padding `1.25rem 1.5rem`, `overflow: hidden`; pestañas fijas y cuerpo (`.<prefijo>-ficha-body`) que crece.
+- `.aaroncuattro-card`: elevated, borde, radio `0.75rem`, sombra.
+- `.aaroncuattro-card--ficha`: columna flex que ocupa el alto libre, `margin-top: 0.75rem`, padding `1.25rem 1.5rem`, `overflow: hidden`; pestañas fijas y cuerpo (`.aaroncuattro-ficha-body`) que crece.
 
 ## Modales, alertas y toasts
 
 | Pieza | Aspecto |
 |---|---|
-| `.<prefijo>-modal-overlay` | Fixed, inset 0, `rgb(0 0 0 / 0.5)`, `z-index: 50` |
-| `.<prefijo>-modal` | Fixed, columna, elevated, borde, radio `0.75rem`, sombra, `z-index: 51`; ancho `min(36rem, 100vw - 1.5rem)`; alto máx. `min(90dvh, 100dvh - 1.5rem)` |
+| `.aaroncuattro-modal-overlay` | Fixed, inset 0, `rgb(0 0 0 / 0.5)`, `z-index: 50` |
+| `.aaroncuattro-modal` | Fixed, columna, elevated, borde, radio `0.75rem`, sombra, `z-index: 51`; ancho `min(36rem, 100vw - 1.5rem)`; alto máx. `min(90dvh, 100dvh - 1.5rem)` |
 | `__header` | Padding `1rem 1.25rem 0.75rem`, borde inferior, `cursor: grab` / `grabbing`, `user-select: none` |
 | `__body` | Crece con scroll propio; padding `1rem 1.25rem 1.25rem` |
 | Variantes del host | `--wide` `min(52rem, …)`; `--fullscreen` casi todo el viewport; `--nested` con overlay `z-index: 60` y panel `61` |
-| `.<prefijo>-alert-overlay` / `.<prefijo>-alert` | Overlay flex centrado, `z-index: 80`, `rgb(0 0 0 / 0.55)`, padding `1rem`; caja `min(28rem, 100vw - 2rem)`, elevated, radio `0.75rem`, padding `1.25rem 1.35rem 1.15rem`; `__mensaje` con `pre-wrap`; un botón primario «Entendido» a la derecha |
-| `.<prefijo>-toast-container` | Arriba a la derecha (`1rem`), `z-index: 100`, columna con `gap: 0.5rem`, `max-width: 24rem` |
-| `.<prefijo>-toast` | Elevated, borde, **borde izquierdo de 4 px** semántico, radio `0.5rem`, sombra, padding `0.75rem 1rem`; `-exito` success (`role="status"`), `-aviso` warning (`role="status"`), `-error` danger (`role="alert"`); cierre `-close` muted con `margin-left: auto` |
+| `.aaroncuattro-alert-overlay` / `.aaroncuattro-alert` | Overlay flex centrado, `z-index: 80`, `rgb(0 0 0 / 0.55)`, padding `1rem`; caja `min(28rem, 100vw - 2rem)`, elevated, radio `0.75rem`, padding `1.25rem 1.35rem 1.15rem`; `__mensaje` con `pre-wrap`; un botón primario «Entendido» a la derecha |
+| `.aaroncuattro-toast-container` | Arriba a la derecha (`1rem`), `z-index: 100`, columna con `gap: 0.5rem`, `max-width: 24rem` |
+| `.aaroncuattro-toast` | Elevated, borde, **borde izquierdo de 4 px** semántico, radio `0.5rem`, sombra, padding `0.75rem 1rem`; `-exito` success (`role="status"`), `-aviso` warning (`role="status"`), `-error` danger (`role="alert"`); cierre `-close` muted con `margin-left: auto` |

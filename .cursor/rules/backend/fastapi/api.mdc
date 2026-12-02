@@ -1,6 +1,6 @@
 ---
 description: "FastAPI: routers bajo /api, modelos Pydantic, sobre de respuesta, errores, validación, salud y arranque con uvicorn"
-globs: backend/**/*.py, backend/**/pyproject.toml, backend/**/requirements*.txt
+globs: backend/aaroncuattro-microservice-generador-de-presupuestos/**/*.py, backend/aaroncuattro-microservice-generador-de-presupuestos/**/pyproject.toml, backend/aaroncuattro-microservice-generador-de-presupuestos/**/requirements*.txt
 alwaysApply: false
 ---
 
@@ -24,11 +24,11 @@ tests/               pytest + TestClient (httpx)
 
 - Todas las rutas bajo `/api` (un `APIRouter(prefix="/api")`), incluida `GET /api/health` (sin autenticación, sin sobre, < 5 s). El backend nunca ve su prefijo público `/service-<servicio>`.
 - Entradas y salidas tipadas con Pydantic v2 (`model_config = ConfigDict(extra="forbid")` en las entradas); nada de `dict` sueltos en los manejadores. Validación de longitudes, rangos y conjuntos cerrados en el modelo.
-- Sobre de respuesta común `{ code, mensaje, data }` de la norma común: un middleware o una función `ok(data)` / manejadores de excepción (`HTTPException`, `RequestValidationError`) lo construyen; las excepciones no controladas salen como `code: 1` y se registran sin datos sensibles. [RELLENAR: si el proyecto usa otro sobre, aquí]
+- Sobre de respuesta `{ code, mensaje, data }`: un middleware o una función `ok(data)` / manejadores de excepción (`HTTPException`, `RequestValidationError`) lo construyen; las excepciones no controladas salen como `code: 1` y se registran sin datos sensibles. Este producto usa ese sobre en FastAPI. Laravel, en `service-auth`, usa `{ data }` y `{ message }`.
 - Ids: los del contrato (`08-contratos.md`); en este patrón, por query según la norma común salvo que el contrato diga otra cosa.
 - Base de datos: dependencia que abre una transacción por petición y hace commit al salir; consultas parametrizadas; nunca SQL interpolado con datos del usuario.
 - Manejadores `async def` solo si todo lo que llaman es asíncrono; con drivers síncronos, `def` (FastAPI los ejecuta en el pool de hilos).
-- Tamaño máximo de petición: [RELLENAR: el del mapa del gateway]; se valida también en la app para subidas.
+- Tamaño máximo de petición: 10 MiB, el mismo que el proxy de Hestia (`14-stack-despliegue.md`). La app lo valida también en las subidas. Por encima, `413`.
 - Arranque: lo fija el asistente (`uvicorn main:app --host 0.0.0.0 --port 8000 --workers 2` por defecto). Detrás del gateway, `--proxy-headers --forwarded-allow-ips=<IP del gateway o *>` para que `request.client.host` sea la IP real. Si cambias el módulo o el objeto (`main:app`), avísalo en el PR.
 - Dependencias: `requirements.txt` fijado (`==`) o `pyproject.toml` con lock (pip, uv o Poetry, el que registró el asistente); `uvicorn` y `fastapi` en producción; `pytest` y `httpx` solo en desarrollo (`test.install_command`).
 - `test.command`: `pytest`. Cada ruta tiene un test que fija su respuesta según el contrato, con `TestClient` y la BD que aporta el entorno.

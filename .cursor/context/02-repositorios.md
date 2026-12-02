@@ -2,26 +2,30 @@
 
 ## Tabla de repos
 
-Una fila por repo de código, clonado como carpeta hija directa de `frontend/` o `backend/`. La guía del repo es `frontend/config-repos-front/AGENTS.<repo>.md` o `backend/config-repos-back/AGENTS.<repo>.md` (la genera `node stack-config/configurar.mjs` desde la plantilla genérica de su carpeta y `.cursor/context/stacks/<tecnología>.md`). Remoto: `git@github.com:[RELLENAR: organización]/<repo>.git`.
+Una fila por repo de código, clonado como carpeta hija directa de `frontend/` o `backend/`. La guía del repo es `frontend/config-repos-front/AGENTS.<repo>.md` o `backend/config-repos-back/AGENTS.<repo>.md` (la genera `node stack-config/configurar.mjs` desde la plantilla genérica de su carpeta y `.cursor/context/stacks/<tecnología>.md`). Remoto: `git@github.com:aaroncuattro/<repo>.git`.
 
 La tabla la genera `node stack-config/configurar.mjs` desde `stack-config/stack.json` (no se edita a mano; la columna Propósito sí se completa).
 
 <!-- stack:repos -->
 | Ruta | Tipo | Propósito | Edita | Guía |
 |---|---|---|---|---|
-| `frontend/[RELLENAR]` | SPA [RELLENAR: Angular \| React \| Vue] | [RELLENAR] | Brigada Skip | `frontend/config-repos-front/AGENTS.[RELLENAR].md` (desde `AGENTS.nombredelrepositorio.md`) |
-| `backend/<proyecto>-service-auth` | API [RELLENAR: Laravel \| Flask \| FastAPI \| Node.js] | Identidad, sesión, usuarios, roles y permisos (en Laravel, también el menú administrado de todos los servicios). Dueño de `<proyecto>-auth` | Brigada Toye (esquema: Lipton) | `backend/config-repos-back/AGENTS.<proyecto>-service-auth.md` (desde `AGENTS.template-service-auth.<laravel|flask>.md`, o `AGENTS.nombredelrepositorio.<fastapi|nodejs>.md`) |
-| `backend/<proyecto>-service-[RELLENAR]` | API [RELLENAR: Laravel \| Flask \| FastAPI \| Node.js] | [RELLENAR]. Dueño de su BD de dominio | Brigada Toye (esquema: Lipton) | `backend/config-repos-back/AGENTS.[RELLENAR].md` (desde `AGENTS.nombredelrepositorio.<tech>.md`) |
-| `backend/<proyecto>-db` | Componente `db` del stack | PostgreSQL, SQL de primer arranque en `db/`, fixture `fixtures/postgres-dev/`. Sin lógica de app | Alférez Buck; Lipton revisa el SQL | `backend/config-repos-back/AGENTS.<proyecto>-db.md` (desde `AGENTS.proyecto-db.md`) |
-| `backend/<proyecto>-gateway` | Componente `gateway` del stack | nginx, `deploy/gateway.conf`; único componente publicado en el host. Sin lógica de app | Alférez Buck; Wild Bill revisa el mapa | `backend/config-repos-back/AGENTS.<proyecto>-gateway.md` (desde `AGENTS.proyecto-gateway.md`) |
+| `frontend/aaroncuattro-app-web-client` | SPA Angular | Landing pública y acceso de clientes | Brigada Skip | `frontend/config-repos-front/AGENTS.aaroncuattro-app-web-client.md` |
+| `frontend/aaroncuattro-app-movil-client` | SPA Angular | App Ionic sobre Angular para los mismos clientes | Brigada Skip | `frontend/config-repos-front/AGENTS.aaroncuattro-app-movil-client.md` |
+| `backend/aaroncuattro-service-auth` | API Laravel | Identidad: sesión, usuarios, roles y permisos. Dueño de `aaroncuattro-auth` | Brigada Toye (esquema: Lipton) | `backend/config-repos-back/AGENTS.aaroncuattro-service-auth.md` |
+| `backend/aaroncuattro-microservice-generador-de-presupuestos` | API FastAPI | Generador de presupuestos. Sin login | Brigada Toye (esquema: Lipton) | `backend/config-repos-back/AGENTS.aaroncuattro-microservice-generador-de-presupuestos.md` |
+| `backend/aaroncuattro-db` | Componente `db` del stack | PostgreSQL, SQL de primer arranque en `db/`, fixture `fixtures/postgres-dev/`. Sin lógica de app | Alférez Buck; Lipton revisa el SQL | `backend/config-repos-back/AGENTS.aaroncuattro-db.md` |
+| `backend/aaroncuattro-gateway` | Componente `gateway` del stack | Lo genera la biblioteca. En este producto la entrada es HestiaCP, no este nginx | Alférez Buck; Wild Bill revisa el mapa | `backend/config-repos-back/AGENTS.aaroncuattro-gateway.md` |
 <!-- /stack:repos -->
 
-Repo raíz de configuración: [RELLENAR] (no se despliega ni lleva secretos).
+Repo raíz de configuración: `aaroncuattro-proyect` (no se despliega ni lleva secretos). Remoto actual: `aaroncuattro/aaroncuattro-proyect`.
+
+Esos repos ya están en `stack-config/stack.json`. El móvil es Ionic y el asistente lo tiene como Angular.
 
 La tecnología de cada repo es una de las que despliega la biblioteca de CI/CD (`01-stack.md`). Se declara en `stack-config/stack.json` con `node stack-config/configurar.mjs`, que deja solo las reglas y el contexto de las tecnologías usadas y limita las reglas de cada una a sus repos. Los repos se clonan a mano en `frontend/` y `backend/` con el nombre configurado.
 
 - Si el comportamiento de un repo y una regla de la compañía difieren, el agente lo anota y el Capitán pregunta al usuario.
-- [RELLENAR: excepciones del proyecto, si las hay]
+- El microservicio de presupuestos no se llama `aaroncuattro-service-presupuestos`: el repo es `aaroncuattro-microservice-generador-de-presupuestos`.
+- El front móvil es Ionic. El catálogo del asistente solo admite Angular, React o Vue; está registrado como Angular.
 
 ## Ramas
 
@@ -60,5 +64,5 @@ El `.gitignore` raíz excluye las carpetas hijas directas de `frontend/` y `back
 |---|---|---|
 | Skip (frontend) | Rutas y controladores de los backends para consumir el contrato | Nada de `backend/` |
 | Toye (backend) | `endpoints` y `services/` del front para conocer consumidores | Nada de `frontend/` |
-| Lipton (DBA) | Todos los backends y `db/` de `<proyecto>-db` | Front; cada esquema solo en su servicio dueño |
+| Lipton (DBA) | Todos los backends y `db/` de `aaroncuattro-db` | Front; cada esquema solo en su servicio dueño |
 | Resto de agentes | Todo el workspace | Solo lo que su rol indique |

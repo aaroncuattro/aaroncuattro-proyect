@@ -1,6 +1,6 @@
 ---
 description: "Variante Laravel: Menú lateral en service-auth: opción de menú por panel nuevo de cualquier servicio, campos de opciones_menu, sincronización, permisos y accesos de usuarios"
-globs: backend/**/app/Support/*Menu*, backend/**/app/Services/*Menu*, backend/**/database/seeders/**, backend/**/app/Models/OpcionMenu.php
+globs: backend/aaroncuattro-service-auth/**/app/Support/*Menu*, backend/aaroncuattro-service-auth/**/app/Services/*Menu*, backend/aaroncuattro-service-auth/**/database/seeders/**, backend/aaroncuattro-service-auth/**/app/Models/OpcionMenu.php
 alwaysApply: false
 ---
 
@@ -12,11 +12,11 @@ Se aplica al crear un panel nuevo (ver `frontend/listados-crud.mdc` y el «Paso 
 
 ## Dónde vive
 
-Todo el menú está en `<proyecto>-service-auth` y en su BD `<proyecto>-auth`: opciones, árbol, sincronización, permisos y accesos de usuarios. Los demás backends no tienen tablas, rutas, seeders ni código de menú; solo implementan su lógica de negocio y autorizan sus rutas leyendo permisos y accesos de `<proyecto>-auth`. Un panel nuevo de cualquier servicio deja su opción y su permiso en `service-auth` en el mismo trabajo.
+Todo el menú está en `aaroncuattro-service-auth` y en su BD `aaroncuattro-auth`: opciones, árbol, sincronización, permisos y accesos de usuarios. Los demás backends no tienen tablas, rutas, seeders ni código de menú; solo implementan su lógica de negocio y autorizan sus rutas leyendo permisos y accesos de `aaroncuattro-auth`. Un panel nuevo de cualquier servicio deja su opción y su permiso en `service-auth` en el mismo trabajo.
 
 ## Normas
 
-Cada panel nuevo deja creada su opción de menú en `opciones_menu` (BD `<proyecto>-auth`):
+Cada panel nuevo deja creada su opción de menú en `opciones_menu` (BD `aaroncuattro-auth`):
 
 | Campo | Valor |
 |---|---|
@@ -33,7 +33,12 @@ Cada panel nuevo deja creada su opción de menú en `opciones_menu` (BD `<proyec
 - Cada opción nueva lleva su permiso (`identificador_permiso`) en el seeder de permisos de `service-auth`.
 - El servicio que implementa el panel exige ese mismo `identificador_permiso` en sus rutas.
 - Si el panel incluye el rol `usuario`, los accesos de los usuarios acordados en el Paso 0 se dan con `POST /api/admin/accesos-menu/asignar` (`08-contratos.md`).
-- Administración (solo `admin_global`): `/api/admin/opciones-menu` y `/api/admin/usuarios/{id}/accesos-menu`.
+- Administración (solo `superuser`): `/api/admin/opciones-menu` y `/api/admin/usuarios/{id}/accesos-menu`.
 - El front obtiene el menú con `GET /api/menu/lateral` de `service-auth` (también viene en `me` y en el canje).
 
-Módulos del menú del proyecto: [RELLENAR]
+Módulos del menú del proyecto, tras el login:
+
+- `administracion` → Gestión de usuarios (`administracion.usuarios`, ruta del front `/main/administracion/usuarios`).
+- `presupuestos` → Generador de presupuestos (`presupuestos.listado`, ruta del front `/main/presupuestos`).
+
+Cada microservicio activo añade una sección. Hoy solo está el generador de presupuestos. La landing no entra en este menú.

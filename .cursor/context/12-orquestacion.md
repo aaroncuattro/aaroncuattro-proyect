@@ -5,7 +5,7 @@ Lee este archivo al planificar una delegación. Exclusiones y modelos: `03-agent
 | Agente (`name`) | Convocar cuando… |
 |---|---|
 | `teniente-nixon-arquitecto` | Desarrollo no trivial: planifica antes del código |
-| `alferez-buck-devops` | Entorno local, `.env.example`, fixture de `<proyecto>-db`, coherencia con la biblioteca de CI/CD, diagnóstico de un despliegue fallido |
+| `alferez-buck-devops` | Entorno local, `.env.example`, fixture de `aaroncuattro-db`, coherencia con la biblioteca de CI/CD, diagnóstico de un despliegue fallido |
 | `suboficial-mayor-lipton-dba` | Tablas, columnas, relaciones o índices nuevos o cambiados; consultas lentas |
 | `subteniente-doc-disenador` | Cambia algo visible o usable |
 | `brigada-skip-frontend` | Cambios de interfaz |

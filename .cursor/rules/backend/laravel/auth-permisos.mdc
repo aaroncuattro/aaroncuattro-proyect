@@ -1,90 +1,64 @@
 ---
-description: "Variante Laravel: Flujo SAML (tenants de laravel-saml2), canje de código, cookie de Passport, validación entre servicios, CORS, RBAC, usuarios y empresa, menú e historial de accesos"
-globs: backend/**/app/Http/Middleware/**, backend/**/app/Policies/**, backend/**/config/auth.php, backend/**/config/passport.php, backend/**/config/cors.php, backend/**/config/saml*, backend/**/app/Http/Controllers/**/*Saml*, backend/**/app/Http/Controllers/**/*Auth*, backend/**/app/Listeners/**, backend/**/bootstrap/app.php
+description: "Variante Laravel: usuarios propios, contraseña argon2id y token de Passport en cookie. Sin SAML"
+globs: backend/aaroncuattro-service-auth/**/app/Http/Middleware/**, backend/aaroncuattro-service-auth/**/app/Policies/**, backend/aaroncuattro-service-auth/**/config/auth.php, backend/aaroncuattro-service-auth/**/config/passport.php, backend/aaroncuattro-service-auth/**/config/cors.php, backend/aaroncuattro-service-auth/**/app/Http/Controllers/**/*Auth*, backend/aaroncuattro-service-auth/**/app/Listeners/**, backend/aaroncuattro-service-auth/**/bootstrap/app.php
 alwaysApply: false
 ---
 
 # Autenticación y permisos (variante Laravel)
 
-Regla de la tecnología **Laravel** (SAML, Passport y menú administrado).
+Regla de la tecnología **Laravel**. Decisión de identidad en `.cursor/context/01-stack.md`. Todo cambio aquí pasa por Wild Bill.
 
-Decisión de identidad en `.cursor/context/01-stack.md`. Todo cambio aquí pasa por Wild Bill. Este es el patrón de la compañía; lo que es propio del proyecto está marcado [RELLENAR].
+**Este proyecto no usa SAML ni un proveedor de identidad externo.** `service-auth` crea los usuarios, guarda la contraseña con argon2id y, si el login es válido, emite el token con Laravel Passport. No se instala `scaler-tech/laravel-saml2`.
 
 ## Normas
 
-- `<proyecto>-service-auth`: Service Provider SAML con [RELLENAR: IdP] como IdP, con el paquete `scaler-tech/laravel-saml2`. Tras validar la aserción, comprueba que el usuario está dado de alta y activo en `<proyecto>-auth` y emite el token con **Laravel Passport**, que viaja en cookie. Expone el usuario actual con sus roles, sus permisos y el menú accesible; el logout revoca el token y borra la cookie.
-- `<proyecto>-service-auth` es también el dueño de los usuarios (empresa, rol, activación) y del menú de toda la aplicación: opciones (`opciones_menu`) y accesos (`usuario_opcion_acceso`) de los paneles de todos los servicios.
-- Cada servicio de dominio: lee la cookie, valida el token con `PASSPORT_PUBLIC_KEY`, comprueba en `<proyecto>-auth` que no está revocado y consulta roles, permisos, accesos y la empresa del usuario con una segunda conexión de solo lectura. Solo implementa su lógica de negocio; no tiene menú ni administra accesos. No hay llamadas HTTP entre servicios.
+- `aaroncuattro-service-auth` es el dueño de usuarios, empresas, roles y del menú: opciones (`opciones_menu`) y accesos (`usuario_opcion_acceso`). El login comprueba el hash. El logout revoca el token y borra la cookie.
+- La cookie (`AUTH_COOKIE_NAME`) lleva el token de Passport en claro: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, sin `Domain`. Se excluye de `EncryptCookies` para que un microservicio FastAPI pueda leerla. En base de datos, el token vive en `oauth_access_tokens`; la contraseña solo como hash.
+- Cada microservicio FastAPI valida la firma con `PASSPORT_PUBLIC_KEY` y lee `aaroncuattro-auth` en solo lectura (token vigente, rol, empresa). No crea usuarios ni llama a `service-auth` por HTTP.
+- CORS cerrado. Front y API comparten origen. El front envía la cookie con credenciales y no guarda el token.
 
-## Tenants SAML
-
-- Cada aplicación SAML del IdP es un tenant en la tabla `saml2_tenants` de `<proyecto>-auth`, con su `uuid`, su `key`, el entity ID, la URL de login y el certificado del IdP, y `name_id_format` de email. Hay una por entorno: `local` (compartida por todos los desarrolladores), `pre` y `pro`. [RELLENAR: restricciones del IdP que lo obligan, por ejemplo una sola URL de ACS por aplicación y en `https://`]
-- El `.env` solo elige el tenant: `SAML_TENANT_KEY`. La configuración del IdP no va en variables de entorno.
-- Los tenants `local` y `pre` viven en el `<proyecto>-auth` de PRE (los desarrolladores lo usan por el túnel de `local-dev/` con `SAML_TENANT_KEY=local`); `pro`, en la BD de PRO.
-- Los tenants se crean y cambian con los comandos `saml2:*` del paquete solo en el servidor, por el despliegue o por Infra, con aprobación del usuario. Desde un equipo están bloqueados por `DB_COMPARTIDA` (regla `laravel/datos.mdc`). El certificado del IdP es público, pero cambiarlo corta el acceso: también requiere aprobación.
-- En el IdP, cada aplicación se configura con el ACS `<origen-front>/service-auth/saml/{uuid}/acs` y el entity ID del SP `<origen-front>/service-auth/saml/{uuid}/metadata`, con el `uuid` de su tenant.
-
-## Flujo SAML (igual en local y en servidores)
-
-El navegador siempre habla con el origen del front; las rutas públicas son `<origen-front>/service-auth/...`, que el proxy (de `ng serve` en local, el gateway del stack en servidores) reescribe a `/api/...`.
-
-1. El front navega (navegación completa, no XHR) a `/service-auth/saml/login?return=<origen-front>/auth/callback`.
-2. `service-auth` valida `return` contra `FRONTEND_URLS` (lista blanca exacta de orígenes; nunca se redirige a otro), resuelve el tenant de `SAML_TENANT_KEY` y redirige a `/service-auth/saml/{uuid}/login`, que envía la petición al IdP con `return` como `RelayState`.
-3. El IdP envía la aserción por POST al ACS del tenant, `<origen-front>/service-auth/saml/{uuid}/acs`.
-4. El ACS valida la aserción, vuelve a validar el `RelayState` contra `FRONTEND_URLS`, comprueba que el usuario está dado de alta y activo (ver «Usuarios y empresa»), registra el acceso, genera un **código de un solo uso** (aleatorio, caducidad de 60 s, guardado con hash en `<proyecto>-auth`) y redirige a `return?code=…`.
-5. El front hace `POST /service-auth/auth/canje` con el código. `service-auth` lo consume, emite el token de Passport y lo entrega en la cookie; responde lo mismo que `GET /api/auth/me`.
-
-El canje por código hace que la cookie la fije siempre el origen del front que la va a usar, aunque el ACS esté en otro dominio (por ejemplo, un front local contra `service-auth` remoto).
-
-- Rutas del paquete con `saml2.routesPrefix = 'api/saml'`. El ACS lo atiende un controlador propio sobre el del paquete (o rutas propias con `saml2.useRoutes = false` y los mismos nombres): la redirección por defecto del paquete no valida el retorno ni añade el código. `logout` y `sls` solo se usan si el IdP ofrece cierre de sesión único. [RELLENAR: si el IdP lo ofrece]
-- El ACS no depende de la sesión de Laravel: la cookie de sesión no viaja en el POST del IdP, que es de otro sitio. `SESSION_DRIVER=array`; si el grupo de middleware del paquete arranca sesión, el ACS no lee nada de ella. Si se valida `InResponseTo`, el id de la petición se guarda en caché o BD.
-- La URL del ACS y el entity ID que genera el paquete deben ser los públicos, no la URL interna que ve PHP detrás del proxy. Con `TRUSTED_PROXIES` se aceptan `X-Forwarded-Host`, `X-Forwarded-Proto` y `X-Forwarded-Prefix`. La validación del destino de la aserción se hace contra la URL pública del ACS.
-- `FRONTEND_URLS` de PRE puede incluir `https://127.0.0.1:4200`; el de PRO, nunca.
-
-## Cookie de sesión
-
-- Nombre `AUTH_COOKIE_NAME`, `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, sin `Domain` (solo el host que la fija) y caducidad igual a la del token.
-- Se excluye de `EncryptCookies` en todos los servicios: es un token firmado por Passport y cada servicio cifra con su propia `APP_KEY`, así que cifrada no la podría leer otro.
-- CORS con `supports_credentials` y orígenes explícitos (nunca `*`). Con el mismo origen en todos los entornos no hace falta CORS para el front; se mantiene cerrado.
-
-## Tablas de `<proyecto>-auth`
+## Tablas de `aaroncuattro-auth`
 
 | Tabla | Contenido |
 |---|---|
-| `users` | `id` bigint unsigned (lo exige `oauth_*.user_id`), `uuid` único, `email` único (NameID del IdP), `nombre`, `apellidos`, `rol_id`, `empresa_id` (nullable; referencia a la tabla de empresas de [RELLENAR: BD dueña] sin FK formal), `activo`, `ultimo_acceso_at`, timestamps. Sin contraseña ni segundo factor. `activo = false` bloquea el acceso aunque el IdP autentique |
-| `roles` | `codigo` único (`admin_global`, `superusuario`, `usuario`) y `nombre`. Catálogo fijo cargado por seeder |
+| `users` | `uuid` único, `email` único, `nombre`, `apellidos`, hash de la contraseña (argon2id), `rol_id`, `empresa_id` (nullable; FK a `empresas` en esta misma BD), `activo`, `forzar_cambio_contrasena`, `caducidad_dias` (null, 90, 180 o 365), `password_changed_at`, `bloqueado_hasta`, `ultimo_acceso_at`, timestamps. `activo = false` bloquea el acceso. `superuser` puede ir sin empresa |
+| `empresas` | Cada cliente. Dueño: `service-auth` |
+| `roles` | `codigo` único (`superuser`, `admin`, `user`) y `nombre`. Catálogo fijo cargado por seeder |
 | `permisos` | `identificador` único (`{modulo}.{slug}`, igual que `opciones_menu.identificador_permiso`), `nombre`, `descripcion`, `modulo` |
 | `opciones_menu` | Opciones del menú lateral de todos los servicios: `padre_id` (auto-FK en CASCADE), `nombre`, `tipo`, `ruta`, `icono`, `orden`, `activa`, `identificador_permiso` (regla `laravel/menu.mdc`) |
-| `rol_permiso` | Permisos de cada rol (acceso del `superusuario` por permiso de menú) |
-| `usuario_opcion_acceso` | Acceso del rol `usuario` a cada opción de menú: `user_id`, `opcion_menu_id` (FK CASCADE), `puede_acceder`; único compuesto |
-| `codigos_login` | Código de un solo uso del canje: `user_id`, `codigo_hash` único, `expira_at`, `usado_at`. Nunca el código en claro |
+| `rol_permiso` | Permisos de cada rol (acceso de `admin` por permiso de menú) |
+| `usuario_opcion_acceso` | Acceso del rol `user` a cada opción de menú: `user_id`, `opcion_menu_id` (FK CASCADE), `puede_acceder`; único compuesto |
 | `historial_accesos` | `user_id` (nullable), `email`, `resultado` (OK/KO), `tipo` (INICIO/CIERRE), `ip`, `created_at` (indexado para el borrado por retención) |
-| `saml2_tenants` | Las del paquete, sin editar sus migraciones |
-| `oauth_*` | Las de Passport, sin editar sus migraciones |
+| `oauth_*` | Tablas de Passport, sin editar sus migraciones. El token en claro no se guarda |
 | `cache`, `cache_locks` | Solo si `CACHE_STORE=database` |
 
-No hay `sessions`, `password_reset_tokens` ni tablas de colas mientras nada las use. Lipton concreta tipos, índices y FK con migraciones. [RELLENAR: tablas propias del proyecto en auth, si las hay]
+El token de Passport vive en `oauth_access_tokens`. La cookie lo lleva en claro y caduca a las 12 horas; no hay refresh token. No hay más tablas de auth que las de esta sección: la contraseña inicial, el cambio obligatorio y el bloqueo van en `users`.
 
 ## Permisos
 
 - RBAC:
 
-| Acción | `admin_global` | `superusuario` | `usuario` |
+| Acción | `superuser` | `admin` | `user` |
 |---|---|---|---|
-| Ver, buscar, crear, editar, desactivar, duplicar, exportar | Sí | Sí, por permiso de menú | Sí, solo con `usuario_opcion_acceso.puede_acceder = true` |
-| **Eliminar** | Sí | No | No |
+| Ver, buscar, crear, editar, desactivar, duplicar, exportar | Sí, en todas las empresas | Sí, en su empresa, por permiso de menú | Sí, en su empresa, solo con `usuario_opcion_acceso.puede_acceder = true` |
+| **Eliminar** datos de un módulo | Sí | No | No |
+| **Gestionar cuentas `user`** (alta, edición, activación y borrado) | Sí, en todas las empresas | Sí, solo los `user` de su empresa | No |
+| **Gestionar cuentas `admin`** | Sí, en todas las empresas | No, ni las de su empresa | No |
 
-  `admin_global` tiene acceso transversal (sin filas en `usuario_opcion_acceso`). El `DELETE` rechaza cualquier rol distinto de `admin_global`. Roles, permisos y `usuario_opcion_acceso` viven en `<proyecto>-auth`.
-- El primer `admin_global` lo da de alta un seeder con el email de `ADMIN_GLOBAL_EMAIL`. El resto de usuarios los dan de alta [RELLENAR: módulos de alta de usuarios, por ejemplo gestión de usuarios o importador]; nadie los crea a mano en la BD.
-- Endpoints públicos: solo [RELLENAR: rutas públicas del dominio, por ejemplo `/api/publico/*` de lectura por GUID], el flujo SAML y el canje del código.
+  `superuser` tiene acceso transversal (sin filas en `usuario_opcion_acceso`). El `DELETE` de datos de negocio rechaza cualquier rol distinto de `superuser`. El `admin` solo borra cuentas `user` de su empresa. Roles, permisos y `usuario_opcion_acceso` viven en `aaroncuattro-auth`.
+- El primer `superuser` lo da de alta un seeder con el email de `ADMIN_GLOBAL_EMAIL` (Aarón). Las cuentas `admin` las gestiona solo un `superuser`. Las cuentas `user` las gestiona un `superuser` o el `admin` de esa empresa. Nadie las crea a mano en la BD.
+- Endpoints públicos: la landing de `aaroncuattro.com` (secciones de infraestructura, desarrollo y presencia digital, más el contacto) y `POST /api/auth/login`. El alta de usuarios no es pública. El login comprueba usuario y contraseña.
 
 ## Usuarios y empresa
 
-- Cada usuario pertenece a una empresa (`users.empresa_id`) y solo ve los datos de esa empresa.
-- La empresa, el rol y la activación de cada usuario se administran en `service-auth` desde [RELLENAR: módulos que lo hacen]. Sus rutas se añaden a `08-contratos.md` cuando se desarrollen; un importador sigue `csv-import-utf8.mdc` y, para Excel, usa una dependencia justificada ante Wild Bill.
-- Para validar y mostrar la empresa, `service-auth` lee la tabla de empresas de [RELLENAR: BD dueña] con una conexión de solo lectura. Nunca escribe en esa BD.
-- **Solo entran usuarios dados de alta.** El ACS busca el usuario por el email que llega como NameID: si no existe o está inactivo, no lo crea, registra el intento como KO y redirige a `return?error=acceso_denegado`. Si existe y está activo, la cuenta queda asociada a su identidad SAML por ese email, y el ACS solo actualiza nombre y apellidos desde la aserción. Nunca cambia `activo`, rol ni empresa.
-- `admin_global` ve todas las empresas. Un usuario sin empresa no ve datos filtrados por empresa.
+- Cada usuario `admin` o `user` pertenece a una empresa (`users.empresa_id`, tabla `empresas` de esta misma BD) y solo ve los datos de esa empresa.
+- El `admin` da de alta, edita, activa, desactiva y borra solo cuentas con rol `user` de su empresa. No gestiona a otros `admin`, tampoco a los de su misma empresa, ni puede asignar los roles `admin` o `superuser`. El servidor rechaza esas operaciones. El `superuser` gestiona `admin` y `user` de todas las empresas.
+- Esas rutas viven en `aaroncuattro-service-auth` y se añaden a `08-contratos.md` al desarrollarlas. Un importador sigue `csv-import-utf8.mdc` y, para Excel, usa una dependencia justificada ante Wild Bill.
+- **Solo entran usuarios dados de alta y activos.** El login compara la contraseña con el hash. Si el usuario no existe, está inactivo, está bloqueado o la contraseña no coincide, la respuesta es la misma y no dice cuál falló. Nadie entra por un proveedor externo.
+- Alta: `service-auth` genera una contraseña de 16 caracteres, la envía por correo y deja `forzar_cambio_contrasena`. En el primer acceso el front pide la contraseña nueva antes de entrar en `/main`. Al cambiarla se exige la actual, se revocan los tokens de ese usuario y se exige mínimo 12 caracteres, con al menos una letra y un número, distinta de la temporal.
+- Un `superuser` o un `admin` (este, solo sobre un `user` de su empresa) puede marcar el cambio obligatorio y elegir la caducidad: sin caducidad, 90, 180 o 365 días. La caducidad por defecto de un alta es sin caducidad periódica; el primer cambio sigue siendo obligatorio. La API rechaza cualquier otro plazo y rechaza crear o asignar `superuser`.
+- Bloqueo: 5 inicios fallidos del mismo email en 15 minutos dejan `bloqueado_hasta` 15 minutos más. El mensaje de error no cambia. El fallo, el bloqueo y el cierre se anotan en `historial_accesos`.
+- `superuser` ve todas las empresas. `admin` y `user` sin empresa no ven datos de empresa.
 
 ## Visibilidad por empresa
 
@@ -93,11 +67,11 @@ No hay `sessions`, `password_reset_tokens` ni tablas de colas mientras nada las 
 
 ## Menú y accesos
 
-- Todo el menú se administra en `service-auth`: las opciones (`opciones_menu`), su árbol, su sincronización y los accesos de los usuarios (`usuario_opcion_acceso`). Rutas `/api/menu/lateral` y `/api/admin/...` de `08-contratos.md`; la administración, solo `admin_global`.
-- Los demás servicios no tienen tablas, rutas ni seeders de menú. Para autorizar sus rutas, leen permisos y accesos de `<proyecto>-auth` por `identificador_permiso`; nunca los escriben.
+- Todo el menú se administra en `service-auth`: las opciones (`opciones_menu`), su árbol, su sincronización y los accesos de los usuarios (`usuario_opcion_acceso`). Rutas `/api/menu/lateral` y `/api/admin/...` de `08-contratos.md`; la administración, solo `superuser`.
+- Los demás servicios no tienen tablas, rutas ni seeders de menú. Para autorizar sus rutas, leen permisos y accesos de `aaroncuattro-auth` por `identificador_permiso`; nunca los escriben.
 - Un panel nuevo de cualquier servicio deja su opción de menú y su permiso en `service-auth` en el mismo trabajo (regla `laravel/menu.mdc`).
 
 ## Historial de accesos
 
 - `service-auth` registra cada inicio de sesión (OK o KO, con el email recibido) y cada cierre en `historial_accesos`.
-- Es dato personal: solo se consulta desde la administración. Se conserva [RELLENAR] meses; un borrado programado diario (`model:prune`, registrado en `routes/console.php`) elimina lo anterior. Necesita el planificador de Laravel activo en el servidor (`10-entorno.md`).
+- Es dato personal: lo consultan el `superuser` (todas las empresas) y el `admin` (los usuarios de la suya). Se conserva 6 meses; un borrado programado diario (`model:prune`, registrado en `routes/console.php`) elimina lo anterior. Necesita el planificador de Laravel activo en el servidor (`10-entorno.md`).

@@ -1,6 +1,6 @@
-# [Nombre del proyecto]
+# aaroncuattro
 
-Workspace de **[Nombre del proyecto]**, [RELLENAR: qué es y para quién]. El repositorio de esta raíz contiene la configuración compartida; el código vive en repositorios independientes dentro de `frontend/` y `backend/`.
+Workspace de **aaroncuattro**, marca personal de Aarón Fernández Moreno (Magán, Toledo): web pública del dominio y, después, acceso de clientes con usuario y contraseña hasheada para los microservicios contratados. El repositorio de esta raíz contiene la configuración compartida; el código vive en repositorios independientes dentro de `frontend/` y `backend/`.
 
 ## Contexto
 
@@ -10,13 +10,13 @@ Decisiones del producto: [`.cursor/context/`](.cursor/context/). Normas de códi
 
 Cada paso remite a su manual; aquí solo va el orden.
 
-0. **Crear el repo padre.** En GitHub, en la plantilla, «Use this template» → nuevo repo `<proyecto>-project` (u otro nombre) en la organización. Clónalo en tu equipo, abre esa carpeta en Cursor y añade la plantilla como remoto para recibir sus mejoras: `git remote add plantilla <URL de la plantilla>`.
+0. **Crear el repo padre.** En GitHub, en la plantilla, «Use this template» → nuevo repo `aaroncuattro-project` (u otro nombre) en la organización. Clónalo en tu equipo, abre esa carpeta en Cursor y añade la plantilla como remoto para recibir sus mejoras: `git remote add plantilla <URL de la plantilla>`.
 1. **Configurar el proyecto y su stack**: `node stack-config/configurar.mjs`. La primera vez pregunta nombre, slug, organización de GitHub, hosts PRE y PRO, prefijo CSS, versiones y los repos con su tecnología, sustituye los marcadores del proyecto (nombre, slug, prefijo CSS, organización, hosts, versiones) y deja el repo padre listo: guías, reglas de las tecnologías elegidas, tablas del contexto (`00`, `01`, `02`, `08`, `14`, `15`) y `local-dev/services.json`. Para agentes, todo va también por parámetros (`--help`). Manual: [`stack-config/README.md`](stack-config/README.md).
 2. **Clonar los repos hijos** en `frontend/` y `backend/` con el nombre configurado (paso manual; el script no clona).
-3. **Completar lo que falta**: `node stack-config/configurar.mjs --pendientes` lista los `[RELLENAR]` que quedan, por archivo. Son decisiones del proyecto (dominio, identidad visual, roles, IdP…).
+3. **Completar lo que falta**: `node stack-config/configurar.mjs --pendientes` lista los `[RELLENAR]` que quedan, por archivo. Son decisiones del proyecto (dominio, identidad visual, roles, servidores…).
 4. **Arrancar en local**: copia `local-dev/secrets.local.env.example` a `local-dev/secrets.local.env`, rellénalo y `node local-dev/start.mjs`. Manual: [`local-dev/README.md`](local-dev/README.md).
 5. **CI/CD de cada repo hijo**: una persona pasa el asistente de la biblioteca de CI/CD en cada repo y da de alta sus secretos (`PRE_*`/`PRO_*`, `PRE_ENV_FILE`/`PRO_ENV_FILE`). Norma y datos: `.cursor/context/13-ci-cd-metodologia.md`, `14-stack-despliegue.md` y `15-guia-secretos-env.md`. Copia en cada hijo la plantilla de PR `stack-config/plantillas/pull_request_template.hijo.md` como `.github/pull_request_template.md`.
-6. **Primer despliegue**, un repo cada vez y en verde antes del siguiente: `<proyecto>-db` → backends (identidad primero) → front → `<proyecto>-gateway` (`14-stack-despliegue.md`).
+6. **Primer despliegue**, un repo cada vez y en verde antes del siguiente: `aaroncuattro-db` → backends (identidad primero) → front → `aaroncuattro-gateway` (`14-stack-despliegue.md`).
 7. **Mantener**: ver «Mantener el proyecto al día», abajo.
 
 ## Mantener el proyecto al día
@@ -143,8 +143,8 @@ Leyenda: (E) se edita; (E!) se edita solo cuando sea estrictamente necesario; (G
 
 ## Zonas
 
-- `frontend/`: guía de zona en `AGENTS.front.md`; guías de repo en `config-repos-front/`. [RELLENAR: descripción]
-- `backend/`: guía de zona en `AGENTS.back.md`; guías de repo en `config-repos-back/`. [RELLENAR: descripción]
+- `frontend/`: guía de zona en `AGENTS.front.md`; guías de repo en `config-repos-front/`. Web pública de aaroncuattro y, después, el acceso de clientes a los microservicios.
+- `backend/`: guía de zona en `AGENTS.back.md`; guías de repo en `config-repos-back/`. Identidad con usuarios y contraseñas hasheadas, y un servicio por microservicio contratado.
 - `stack-config/`: elección de tecnología por repo y generación de guías, reglas y contexto del proyecto (`stack-config/README.md`).
 - `local-dev/`: orquestador del entorno local en Node (fronts, backends del disco, túnel SSH a la BD de PRE, fixture y secretos). Manual en [`local-dev/README.md`](local-dev/README.md). Al empezar, copia `local-dev/secrets.local.env.example` a `secrets.local.env` (no se versiona).
 

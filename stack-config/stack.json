@@ -2,16 +2,47 @@
   "plantilla": {
     "version": "1.0.1"
   },
-  "proyecto": "",
-  "nombre": "",
-  "organizacion": "",
-  "prefijo": "",
+  "proyecto": "aaroncuattro",
+  "nombre": "aaroncuattro",
+  "organizacion": "aaroncuattro",
+  "prefijo": "aaroncuattro",
   "hosts": {
-    "pre": "",
-    "pro": ""
+    "pre": "aaroncuattro.com",
+    "pro": "aaroncuattro.com"
   },
-  "zonaHoraria": "",
-  "versiones": {},
-  "gestores": {},
-  "repos": []
+  "zonaHoraria": "Europe/Madrid",
+  "versiones": {
+    "postgres": "16",
+    "node": "22",
+    "angular": "21",
+    "php": "8.3",
+    "python": "3.12"
+  },
+  "gestores": {
+    "node": "npm",
+    "python": "pip"
+  },
+  "repos": [
+    {
+      "zona": "frontend",
+      "nombre": "aaroncuattro-app-web-client",
+      "tech": "angular"
+    },
+    {
+      "zona": "frontend",
+      "nombre": "aaroncuattro-app-movil-client",
+      "tech": "angular"
+    },
+    {
+      "zona": "backend",
+      "nombre": "aaroncuattro-service-auth",
+      "tech": "laravel",
+      "identidad": true
+    },
+    {
+      "zona": "backend",
+      "nombre": "aaroncuattro-microservice-generador-de-presupuestos",
+      "tech": "fastapi"
+    }
+  ]
 }

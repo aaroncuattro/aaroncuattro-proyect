@@ -1,6 +1,6 @@
 ---
 description: "Angular: traducciones con ngx-translate por módulo"
-globs: frontend/**/assets/i18n/**, frontend/**/translateloader*, frontend/**/language*
+globs: frontend/aaroncuattro-app-web-client/**/assets/i18n/**, frontend/aaroncuattro-app-movil-client/**/assets/i18n/**, frontend/aaroncuattro-app-web-client/**/translateloader*, frontend/aaroncuattro-app-movil-client/**/translateloader*, frontend/aaroncuattro-app-web-client/**/language*, frontend/aaroncuattro-app-movil-client/**/language*
 alwaysApply: false
 ---
 
@@ -10,7 +10,7 @@ Regla de la tecnología **Angular**. Voz, tratamiento y textos fijos: `../textos
 
 ## Traducciones
 
-- `@ngx-translate`, idioma por defecto [RELLENAR], demás idiomas [RELLENAR]. `LanguageService` persiste el idioma en `localStorage` con la clave `<prefijo>-lang`.
+- `@ngx-translate`, idioma por defecto `es`. No hay otro idioma. `LanguageService` persiste el idioma en `localStorage` con la clave `aaroncuattro-lang`.
 - `src/assets/i18n/<idioma>.json` para lo común (COMMON, TOOLBAR, LOGIN, PAGINATOR); `src/assets/i18n/<modulo>/<idioma>.json` por módulo; `modulesDictionary.json` con la lista de módulos.
 - `CustomTranslateLoaderService` fusiona el general con cada módulo. Un 404 en un módulo no tumba el idioma.
 

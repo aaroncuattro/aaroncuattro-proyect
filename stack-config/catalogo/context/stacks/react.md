@@ -15,7 +15,7 @@ Estructura de `src/`: `main.tsx` (providers), `router/` (rutas en 3 niveles y gu
 - Endpoints: `RUTAS` general en `src/api/endpoints.ts` y por módulo en `modules/<modulo>/api/<modulo>.endpoints.ts`; un único cliente HTTP con `credentials: 'include'`.
 - Componentes de función con hooks; datos del servidor con TanStack Query; `useEffect` solo para sincronizar con APIs externas, comentado.
 - Formularios con React Hook Form + Zod; alta y edición como rutas hijas que pintan el modal; Guardar cierra.
-- Autenticación SAML: `/login` navega a `/service-auth/saml/login` y `/auth/callback` canjea el código; menú servido por `service-auth`. <!-- tech:laravel -->
+- Autenticación: formulario de usuario y contraseña en `/login` contra `service-auth`; sesión en cookie. No hay SAML. Menú servido por `service-auth`. <!-- tech:laravel -->
 - Autenticación con login propio: formulario de usuario y contraseña, cabecera CSRF en mutaciones; menú fijo por rol en `src/router/menu.ts`. <!-- tech:login-propio -->
 - Variables `VITE_*`: solo valores públicos y no secretos; nada de URLs de API (van relativas).
 

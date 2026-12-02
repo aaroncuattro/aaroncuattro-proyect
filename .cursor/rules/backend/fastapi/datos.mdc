@@ -1,6 +1,6 @@
 ---
 description: "FastAPI: esquema PostgreSQL por servicio, migraciones, lectura de identidad y bloqueo de la BD compartida"
-globs: backend/**/db/**, backend/**/alembic/**, backend/**/alembic.ini, backend/**/app/models/**, backend/**/app/db.py
+globs: backend/aaroncuattro-microservice-generador-de-presupuestos/**/db/**, backend/aaroncuattro-microservice-generador-de-presupuestos/**/alembic/**, backend/aaroncuattro-microservice-generador-de-presupuestos/**/alembic.ini, backend/aaroncuattro-microservice-generador-de-presupuestos/**/app/models/**, backend/aaroncuattro-microservice-generador-de-presupuestos/**/app/db.py
 alwaysApply: false
 ---
 
@@ -10,7 +10,7 @@ Regla de la tecnología **FastAPI**. Las normas de datos de los backends con log
 
 Implementación en FastAPI:
 
-- Acceso: psycopg 3 con pool (`psycopg_pool`) o SQLAlchemy 2 (`create_engine` + `Session` por petición); [RELLENAR: el elegido]. Variables `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` (en contenedor `POSTGRES_HOST=db`, `POSTGRES_PORT=5432`).
-- Esquema: `db/schema.sql` como fuente de verdad (copia fiel en `<proyecto>-db/db/`) o migraciones de Alembic en `alembic/versions/` si el usuario lo aprueba; [RELLENAR: el elegido]. Con Alembic: una revisión por cambio, compatible con la versión anterior, revisada por Lipton; se aplica en el servidor con `commands.post_deploy` (con aprobación), nunca desde un equipo.
+- Acceso: psycopg 3 con pool (`psycopg_pool`). El SQL se escribe en el servicio; no hay SQLAlchemy. Variables `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` (en contenedor `POSTGRES_HOST=db`, `POSTGRES_PORT=5432`).
+- Esquema: `db/schema.sql` es la fuente de verdad. La copia del primer arranque va en `aaroncuattro-db/db/sql/`. No hay Alembic. Cada cambio posterior es un SQL nuevo, compatible con lo ya desplegado, revisado por Lipton y aplicado con `commands.post_deploy` (con aprobación), nunca desde un equipo.
 - Con `DB_COMPARTIDA=true` el arranque (`lifespan`) no crea el primer administrador, no invalida sesiones y no ejecuta migraciones; un test lo comprueba.
 - Modelos de tabla (si hay ORM) en `app/models/`, separados de los esquemas Pydantic de la API.
