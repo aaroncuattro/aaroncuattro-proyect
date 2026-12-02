@@ -1,0 +1,16 @@
+---
+description: "Angular: traducciones con ngx-translate por módulo"
+globs: frontend/**/assets/i18n/**, frontend/**/translateloader*, frontend/**/language*
+alwaysApply: false
+---
+
+# Traducciones (Angular)
+
+Regla de la tecnología **Angular**. Voz, tratamiento y textos fijos: `../textos-voz.mdc` (norma común).
+
+## Traducciones
+
+- `@ngx-translate`, idioma por defecto [RELLENAR], demás idiomas [RELLENAR]. `LanguageService` persiste el idioma en `localStorage` con la clave `<prefijo>-lang`.
+- `src/assets/i18n/<idioma>.json` para lo común (COMMON, TOOLBAR, LOGIN, PAGINATOR); `src/assets/i18n/<modulo>/<idioma>.json` por módulo; `modulesDictionary.json` con la lista de módulos.
+- `CustomTranslateLoaderService` fusiona el general con cada módulo. Un 404 en un módulo no tumba el idioma.
+

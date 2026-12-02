@@ -1,0 +1,16 @@
+---
+description: "FastAPI: esquema PostgreSQL por servicio, migraciones, lectura de identidad y bloqueo de la BD compartida"
+globs: backend/**/db/**, backend/**/alembic/**, backend/**/alembic.ini, backend/**/app/models/**, backend/**/app/db.py
+alwaysApply: false
+---
+
+# Datos (FastAPI)
+
+Regla de la tecnología **FastAPI**. Las normas de datos de los backends con login propio (una BD y un usuario por servicio, lectura de identidad con `postgres_fdw` y solo lectura, sin FK entre BD, BD compartida de desarrollo con `DB_COMPARTIDA`, tests sin BD de despliegue, fixture `postgres-dev`) son las de `.cursor/rules/backend/login-propio/datos.mdc`: cúmplelas igual. Instancia y copias: `.cursor/context/07-datos.md`; despliegue de la BD: `14-stack-despliegue.md`. Lipton define el esquema antes de que Toye lo implemente.
+
+Implementación en FastAPI:
+
+- Acceso: psycopg 3 con pool (`psycopg_pool`) o SQLAlchemy 2 (`create_engine` + `Session` por petición); [RELLENAR: el elegido]. Variables `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` (en contenedor `POSTGRES_HOST=db`, `POSTGRES_PORT=5432`).
+- Esquema: `db/schema.sql` como fuente de verdad (copia fiel en `<proyecto>-db/db/`) o migraciones de Alembic en `alembic/versions/` si el usuario lo aprueba; [RELLENAR: el elegido]. Con Alembic: una revisión por cambio, compatible con la versión anterior, revisada por Lipton; se aplica en el servidor con `commands.post_deploy` (con aprobación), nunca desde un equipo.
+- Con `DB_COMPARTIDA=true` el arranque (`lifespan`) no crea el primer administrador, no invalida sesiones y no ejecuta migraciones; un test lo comprueba.
+- Modelos de tabla (si hay ORM) en `app/models/`, separados de los esquemas Pydantic de la API.

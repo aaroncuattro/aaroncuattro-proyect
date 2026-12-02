@@ -1,0 +1,46 @@
+---
+description: "Login propio (Flask, FastAPI, Node.js): esquema SQL de PostgreSQL por servicio, postgres_fdw entre BD, sin FK entre BD y bloqueo de la BD compartida"
+globs: backend/**/db/**, backend/**/docker-compose*.yml, backend/**/.env.example
+alwaysApply: false
+---
+
+# Datos (login propio)
+
+Norma de datos común a los backends con login propio: Flask, FastAPI y Node.js. La implementación de cada tecnología está en su regla `datos.mdc` (carpeta `backend/<tech>/`). Con Laravel no aplica. Instancia, BD, datos personales y copias: `.cursor/context/07-datos.md`. Quién aplica SQL y migraciones: `14-stack-despliegue.md`. Lipton define todo cambio de esquema antes de que Toye lo implemente.
+
+## Esquema
+
+- Una BD por servicio en la misma instancia (`<proyecto>-<servicio>`), cada una con su usuario dueño; un servicio solo se conecta a la suya.
+- Fuente de verdad: `db/schema.sql` de cada servicio (BD vacía), copiado fielmente a `<proyecto>-db/db/` en la misma tanda de PR. Sin herramienta de migraciones sin aprobación del usuario: los cambios posteriores son SQL compatible que diseña Lipton y aplica `commands.post_deploy` o Infra con aprobación. Nunca un agente ni un PC de desarrollo aplica SQL contra una BD de despliegue.
+- Restricciones en la BD, no solo en el código: CHECK de estados y roles, únicos de negocio, FK con su acción (`CASCADE`, `SET NULL`, `RESTRICT`) dentro de cada BD e índices de las consultas frecuentes.
+
+## Lectura entre BD (`postgres_fdw`)
+
+- Un servicio que necesita identidad ve las tablas de `<proyecto>-auth` que lee (sesiones, usuarios, pertenencias…) en un esquema `auth`, declaradas con `CREATE FOREIGN TABLE` (no `IMPORT FOREIGN SCHEMA`) y solo con las columnas que usa. Su `search_path`: `public, auth`. Escribir en ellas lo rechaza PostgreSQL.
+- En `<proyecto>-auth`: `REVOKE` a `PUBLIC` y, al usuario del otro servicio, solo `CONNECT` y `SELECT` por columnas (nunca contraseñas ni emails si no los necesita).
+- Cambiar columnas expuestas obliga a alinear el `GRANT` y a **recrear** la tabla externa en el mismo despliegue (`CREATE FOREIGN TABLE IF NOT EXISTS` no actualiza columnas); Lipton lo indica.
+- El SQL del FDW no lleva contraseñas: la del mapeo de usuario la pone Infra o una persona.
+- Tablas externas de este proyecto: [RELLENAR]
+
+## Claves foráneas entre BD
+
+Sin FK formal entre BD distintas: las columnas que apuntan a identidad ([RELLENAR: lista]) se cruzan siempre con la tabla externa. Los usuarios no se borran: se desactivan. Un borrado en una BD no cascada a otra: se resuelve en la aplicación y lo cubre un test.
+
+## BD compartida (desarrollo)
+
+Un backend del disco (`node local-dev/start.mjs --backend=<id>` sin `--db`) usa la BD de PRE por túnel: lo que haga un equipo lo sufre todo el equipo.
+
+- El orquestador fuerza `DB_COMPARTIDA=true` (con `--db` la quita). La regla del servicio es el literal `true`.
+- Con `DB_COMPARTIDA=true` no se crea el primer administrador, no se invalidan sesiones al arrancar y no se ejecuta nada que cambie el esquema o borre datos en bloque. Lo cubre un test.
+- **Tests:** nunca contra la BD de despliegue ni la compartida. La conexión la aporta el entorno (CI con PostgreSQL efímera, o `POSTGRES_*` acordadas). Sin PostgreSQL en el equipo, los tests que la necesitan pueden saltarse; `skipped` no es verificado.
+- `backend/<proyecto>-db/fixtures/postgres-dev/` es contrato de CI y solo arranca con `--db`; no es la BD del día a día ni el `db` del servidor.
+
+## Modelo
+
+Fuente de verdad: los `db/schema.sql`. Si un cambio altera este resumen, Lipton propone actualizarlo en el mismo trabajo.
+
+| Bloque (BD) | Tablas | Relaciones clave |
+|---|---|---|
+| [RELLENAR] | [RELLENAR] | [RELLENAR] |
+
+- Fechas: [RELLENAR: p. ej. `TIMESTAMP` sin zona en la hora del proyecto].

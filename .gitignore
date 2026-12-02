@@ -1,0 +1,57 @@
+# Clones de código: cada carpeta hija de estas zonas es un repositorio Git independiente.
+# El repo raíz versiona solo configuración, contexto y guías de zona.
+# ==================================================
+# EXCLUIR TODO EL CONTENIDO
+# ==================================================
+/*
+
+# ==================================================
+# PERMITIR CONFIGURACIÓN DE IA
+# ==================================================
+
+# Configuración de Cursor
+!/.cursor/
+
+# Instrucciones generales y configuración de Git, Cursor y GitHub del repo padre
+!/README.md
+!/CHANGELOG.md
+!/.gitignore
+!/.cursorignore
+!/.github/
+
+# Configuración del stack (tecnología por repo).
+!/stack-config/
+!/stack-config/**
+
+# Orquestador local (raíz). No incluye .env ni secretos.
+!/local-dev/
+!/local-dev/**
+/local-dev/.env
+/local-dev/**/.env
+/local-dev/secrets.local.env
+/local-dev/*.local.env
+/local-dev/**/*.local.env
+# Pid del orquestador en marcha (local-dev/.run/orchestrator.pid).
+/local-dev/.run/
+
+# Frontend
+!/frontend/
+/frontend/*
+!/frontend/AGENTS.front.md
+!/frontend/config-repos-front/
+
+# Backend
+!/backend/
+/backend/*
+!/backend/AGENTS.back.md
+!/backend/config-repos-back/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.idea/
+.vscode/
+*.swp

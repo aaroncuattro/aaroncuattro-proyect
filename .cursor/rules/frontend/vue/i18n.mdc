@@ -1,0 +1,14 @@
+---
+description: "Vue: traducciones con vue-i18n por módulo, idiomas, voz y tratamiento de los textos"
+globs: frontend/**/src/locales/**, frontend/**/src/i18n.*
+alwaysApply: false
+---
+
+# Textos e idiomas (Vue)
+
+Regla de la tecnología **Vue**. Las normas de voz (idioma, tratamiento, textos de columnas, placeholders, enlaces de vuelta) son las de `../textos-voz.mdc` (norma común) y `.cursor/context/09-identidad.md`.
+
+- `vue-i18n` en modo Composition (`legacy: false`), idioma por defecto [RELLENAR], demás idiomas [RELLENAR]. El idioma elegido se guarda en `localStorage` con la clave `<prefijo>-lang`.
+- `src/locales/<idioma>/common.json` (común: botones, paginador, login) y `src/locales/<idioma>/<modulo>.json`, fusionados al cargar (`setLocaleMessage` / `mergeLocaleMessage` con import dinámico). Un módulo que falta no tumba el idioma.
+- En plantillas `$t('modulo.clave')` y en `<script setup>` `const { t } = useI18n()`; nunca textos visibles literales. Plurales y fechas con las utilidades de vue-i18n.
+- `index.html` con `lang` del idioma por defecto. Liebgott completa los idiomas secundarios cuando Skip añade claves.

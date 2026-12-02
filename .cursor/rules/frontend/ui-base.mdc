@@ -1,0 +1,30 @@
+---
+description: "Sistema visual del producto (norma): tokens y clases propias, tipografía, iconos, botones, píldoras, pestañas y prohibiciones"
+globs: frontend/**/*.html, frontend/**/*.css, frontend/**/*.scss, frontend/**/*.vue, frontend/**/*.tsx, frontend/**/*.jsx
+alwaysApply: false
+---
+
+# UI base (aspecto)
+
+Regla común a todos los fronts (Angular, React, Vue). Tokens y clases en `src/tailwind.css`, importado por la hoja global (`src/styles.css` en Angular; `src/main.css` en React y Vue). Prefijo obligatorio `<prefijo>` en variables CSS y clases. Sin kits de componentes (Angular Material, MUI, Vuetify, Bootstrap) ni clases `.mdc-*`. Si un proyecto copia estas reglas y cambia el prefijo, renombra a la vez cada token y cada clase. Resumen de identidad en `.cursor/context/09-identidad.md`. Si un cambio altera el contrato visual, propón el cambio de la regla al Capitán en el mismo trabajo; se aplica con aprobación del usuario (`workspace.mdc`).
+
+Los valores (tokens, mezclas, tipografía, medidas, scroll y aspecto de cada clase) están en `aspecto/ui-base.mdc`, que se adjunta al tocar hojas de estilo.
+
+## Norma
+
+- Color: solo tokens `--<prefijo>-*` (tema por defecto en `:root`, tema alternativo con `data-theme`); nunca colores fijos de un solo tema (por ejemplo `#fff` en menús flotantes). No existe un token `--<prefijo>-surface`.
+- Tipografía: la pila del sistema; monoespacio solo para códigos, identificadores y fechas ISO. Números que se comparan en una pastilla fija (año, paginación): `font-variant-numeric: tabular-nums`.
+- Página (listado y ficha) a ancho completo, sin `max-w-*` ni `mx-auto`. Con `prefers-reduced-motion: reduce`, el spinner y el toast no animan.
+- Iconos: SVG en línea, de trazo (`stroke: currentColor`); ni Material Icons ni familias de pago. En reposo muted; activo primario.
+- Botones: `.<prefijo>-btn-primary` (una acción por contexto: Entrar, Guardar, Nuevo; el «+» va dentro, antes del texto), `.<prefijo>-btn-secondary` (Cancelar, Anterior/Siguiente, Quitar filtros, acciones de fila; «Desactivar» en su variante danger), `.<prefijo>-btn-danger` (confirmar un borrado) y `.<prefijo>-btn-icon` (acción sin etiqueta en barras densas).
+- Píldoras y estados: `.<prefijo>-badge` con `-ok` / `-ko`, `-off` / `-na` (Activo / Inactivo, KO / N/A); `.<prefijo>-status-badge` y `.<prefijo>-status-dot` con los modificadores semánticos del dominio ([RELLENAR]).
+- Pestañas: `.<prefijo>-tabs` y `.<prefijo>-tab`; la activa (`.is-active`) es un chip, no una raya primario. `role="tablist"` / `role="tabpanel"`.
+
+## Qué no hacer
+
+- Sustituir el PNG del logo por texto, ponerle un fondo o recolorearlo al primario.
+- Usar el primario como fondo de página.
+- Introducir otra familia de botones, inputs o tablas, o un kit (Material, Bootstrap) encima de estas clases.
+- Hacer scroll de `body` en la aplicación autenticada.
+- Escribir «Sí» / «No» en la columna Activo, o avisar un borrado imposible con un toast.
+- Escribir textos visibles literales en las plantillas: van en i18n (regla `i18n.mdc` de la tecnología del repo: `angular/`, `react/` o `vue/`).

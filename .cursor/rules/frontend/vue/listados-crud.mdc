@@ -1,0 +1,16 @@
+---
+description: "Vue: paneles CRUD (búsqueda, AutoFilter tipo Excel, doble clic = editar, paginación, verificación de borrado)"
+globs: frontend/**/view-*/**, frontend/**/components/GridHeaderFilter*.vue
+alwaysApply: false
+---
+
+# Listados CRUD (Vue)
+
+Regla de la tecnología **Vue**. El comportamiento y el aspecto de los paneles CRUD son norma de la compañía para cualquier front y están en `.cursor/rules/frontend/listados-crud.mdc` (zona superior, grid, AutoFilter tipo Excel obligatorio, doble clic = editar, paginación, «Incluir inactivos», verificación de desactivar y eliminar; aspecto del grid en `aspecto/listados-crud.mdc`): léela y cúmplela igual. Aquí solo cambia la implementación.
+
+- Un panel = `modules/<modulo>/view-<x>/View<X>.vue`. Datos con `useQuery` (parámetros de búsqueda, filtros, orden y página reactivos en la clave). Estado del grid solo en memoria (`ref`), nunca en la URL ni en `localStorage` (norma común).
+- Tabla HTML propia con las clases `.<prefijo>-grid*`; sin librerías de grid de terceros salvo aprobación.
+- AutoFilter: componente compartido `GridHeaderFilter.vue` en la cabecera de cada columna filtrable; los valores distintos salen del backend (`valores-filtro`) o de los datos cargados si la API devuelve listas completas (según `08-contratos.md`).
+- Fila: `@dblclick` con la misma acción que el botón Editar; la celda de acciones usa `@dblclick.stop` y sus botones `@click.stop`.
+- Desactivar y eliminar: confirmación con `useAlertDialog`, mutación e invalidación; botones ocultos (`v-if`, no `disabled`) según permisos del usuario o flags `can_edit`/`can_delete` del backend.
+- Búsqueda con `coincideBusqueda` (`componentes-estado.mdc`). Tests de cada panel: columnas, acciones visibles por rol y filtros.

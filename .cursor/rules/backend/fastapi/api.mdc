@@ -1,0 +1,35 @@
+---
+description: "FastAPI: routers bajo /api, modelos Pydantic, sobre de respuesta, errores, validación, salud y arranque con uvicorn"
+globs: backend/**/*.py, backend/**/pyproject.toml, backend/**/requirements*.txt
+alwaysApply: false
+---
+
+# API (FastAPI)
+
+Regla de la tecnología **FastAPI** (tipo «Backend FastAPI» de la biblioteca de CI/CD). Contratos en `.cursor/context/08-contratos.md`; norma del stack en `06-backend.md`. Las normas de producto de la API (sobre, errores, ids, validación, límites) son las de `.cursor/rules/backend/login-propio/api.mdc`, norma común de los backends con login propio; aquí la implementación FastAPI.
+
+## Estructura
+
+```
+main.py              app = FastAPI(...); incluye el router /api; arranque y apagado (lifespan)
+app/api/             routers por recurso (APIRouter), todos montados bajo prefix="/api"
+app/schemas/         modelos Pydantic v2 de entrada y salida
+app/services/        lógica de negocio (sin FastAPI dentro)
+app/db.py            pool de psycopg 3 / sesión de SQLAlchemy y transacción por petición
+app/security.py      dependencias de sesión, CSRF y roles (`auth-permisos.mdc`)
+tests/               pytest + TestClient (httpx)
+```
+
+## Normas
+
+- Todas las rutas bajo `/api` (un `APIRouter(prefix="/api")`), incluida `GET /api/health` (sin autenticación, sin sobre, < 5 s). El backend nunca ve su prefijo público `/service-<servicio>`.
+- Entradas y salidas tipadas con Pydantic v2 (`model_config = ConfigDict(extra="forbid")` en las entradas); nada de `dict` sueltos en los manejadores. Validación de longitudes, rangos y conjuntos cerrados en el modelo.
+- Sobre de respuesta común `{ code, mensaje, data }` de la norma común: un middleware o una función `ok(data)` / manejadores de excepción (`HTTPException`, `RequestValidationError`) lo construyen; las excepciones no controladas salen como `code: 1` y se registran sin datos sensibles. [RELLENAR: si el proyecto usa otro sobre, aquí]
+- Ids: los del contrato (`08-contratos.md`); en este patrón, por query según la norma común salvo que el contrato diga otra cosa.
+- Base de datos: dependencia que abre una transacción por petición y hace commit al salir; consultas parametrizadas; nunca SQL interpolado con datos del usuario.
+- Manejadores `async def` solo si todo lo que llaman es asíncrono; con drivers síncronos, `def` (FastAPI los ejecuta en el pool de hilos).
+- Tamaño máximo de petición: [RELLENAR: el del mapa del gateway]; se valida también en la app para subidas.
+- Arranque: lo fija el asistente (`uvicorn main:app --host 0.0.0.0 --port 8000 --workers 2` por defecto). Detrás del gateway, `--proxy-headers --forwarded-allow-ips=<IP del gateway o *>` para que `request.client.host` sea la IP real. Si cambias el módulo o el objeto (`main:app`), avísalo en el PR.
+- Dependencias: `requirements.txt` fijado (`==`) o `pyproject.toml` con lock (pip, uv o Poetry, el que registró el asistente); `uvicorn` y `fastapi` en producción; `pytest` y `httpx` solo en desarrollo (`test.install_command`).
+- `test.command`: `pytest`. Cada ruta tiene un test que fija su respuesta según el contrato, con `TestClient` y la BD que aporta el entorno.
+- Sin front en el servicio: sin plantillas ni estáticos. Documentación OpenAPI (`/docs`, `/openapi.json`) desactivada en PRO o bajo `/api/` y sin publicar en el gateway salvo aprobación.

@@ -1,0 +1,32 @@
+---
+description: "Componentes standalone, estado con signals, effect excepcional, búsqueda de texto y estructura de pantalla"
+globs: frontend/**/*.component.ts, frontend/**/utils/**, frontend/**/models/**
+alwaysApply: false
+---
+
+# Componentes y estado
+
+Normas para todo componente del front.
+
+## Pantalla con lógica anexa
+
+Pantalla con lógica anexa: un único `*.component.ts` + `*.component.html` (+ `.css` solo si no cabe en el sistema visual) en la raíz de su carpeta; tipos y constantes en `models/`; lógica con DI (HTTP, ficheros, estado de la feature) en `services/`; funciones puras sin estado en `utils/`. Lo que usan muchas pantallas va en `app/services/` (`providedIn: 'root'`).
+
+## Componentes y signals
+
+- Componentes **standalone** (por defecto en Angular; no se declara `standalone: true`). Sin `window` en plantillas: se encapsula en el componente.
+- Estado con signals de solo lectura (`computed`, `input`, `output`, `model`, `viewChild`) y acciones explícitas (métodos `accionX()` llamados desde la plantilla). Nada de lógica imperativa oculta en el constructor.
+
+| Necesidad | Usar | Evitar |
+|---|---|---|
+| Valor derivado | `computed()` | `effect()` que hace `.set()` |
+| Estado editable | `signal()` + métodos de acción | Mutar en `effect()` |
+| Carga async según parámetros | `httpResource` / `resource` / `rxResource` | `effect()` + fetch manual |
+| Input → borrador local (modal de filtro) | `toObservable(input).pipe(filter(...))` | `effect()` |
+| API imperativa de terceros (mapa, calendario) | `effect()` con comentario `// effect excepcional: <motivo>` | — |
+
+- `effect()` nunca para cargar listados o fichas, calcular estados derivados ni lógica de negocio. Sin `allowSignalWrites: true`.
+- Suscripciones con `takeUntilDestroyed(destroyRef)` en `ngOnInit`; inyectar `DestroyRef` e `Injector` cuando se use `toObservable` fuera del constructor. Utilidades compartidas en `utils/signal-bindings.util.ts` (`bindOnRisingEdge`, `bindOnFallingEdge`, `bindSignalChanges`).
+- Prohibidos `ChangeDetectorRef` y `markForCheck()`, y `router.navigate()` para «refrescar».
+- Carga de listados: signal + `.<prefijo>-grid-loading`. Operaciones bloqueantes: `<app-spinner>`.
+- Búsquedas de texto (listados, AutoFilter, buscadores de modales y catálogos): **siempre** `coincideBusqueda` / `normalizarParaBusqueda` (`resources/busqueda-texto.ts`: NFD, sin marcas, minúsculas). Nunca `toLowerCase()` + `includes` a mano. `café` ≡ `CAFE` ≡ `Cafe`.

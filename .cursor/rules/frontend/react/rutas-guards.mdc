@@ -1,0 +1,26 @@
+---
+description: "React: rutas en 3 niveles con React Router, guard de sesión y de permiso, rutas del menú"
+globs: frontend/**/src/router/**, frontend/**/src/**/*.routes.tsx, frontend/**/src/**/*Guard*.tsx, frontend/**/src/**/menu*.ts
+alwaysApply: false
+---
+
+# Rutas y guards (React)
+
+Regla de la tecnología **React**. Rutas en 3 niveles y guards, norma común de la compañía.
+
+## Rutas
+
+React Router [RELLENAR versión] con `createBrowserRouter`, en tres niveles:
+1. `router/index.tsx`: rutas públicas (`login` y, en el patrón Laravel, `auth/callback`; [RELLENAR: páginas públicas]) y `main` con el layout del shell envuelto en `<RequireAuth>` y `children: modulesRoutes`.
+2. `modules/modules.routes.tsx`: spread de las rutas de todos los módulos.
+3. `modules/<modulo>/<modulo>.routes.tsx`: export camelCase (`<modulo>Routes`) con path prefijado (`<modulo>/<slug>`), de modo que la URL queda `/main/<modulo>/…`. Modales de alta y edición como rutas hijas (`nuevo`, `:id/editar`).
+
+- Pantallas con `lazy` por módulo si el bundle lo pide; nunca rutas de módulo sueltas en el nivel 1.
+- Las URLs bajo `/main` no cambian sin aviso explícito. Ninguna ruta empieza por `service-` ni `api`.
+
+## Guards
+
+- `<RequireAuth>` consulta `useAuth()` (carga `me` una vez). Sin sesión, guarda la URL pedida en `sessionStorage` (`<prefijo>-return`) y navega a `/login`.
+- Guards de permiso (`<RequirePermiso permiso="…">` o `<RequireRol rol="…">`) detrás del de sesión; sin permiso, vuelta a `/main` con aviso. Ocultar una entrada de menú no es seguridad: el backend comprueba cada ruta.
+- Menú con backend Laravel: el que sirve `service-auth` (`.cursor/rules/backend/laravel/menu.mdc`), con rutas que coinciden con `opciones_menu.ruta`. <!-- tech:laravel -->
+- Menú con login propio: fijo por rol en `src/router/menu.ts` (`.cursor/rules/backend/login-propio/menu.mdc`). <!-- tech:login-propio -->

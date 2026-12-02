@@ -1,0 +1,45 @@
+---
+description: "React: componentes de función, estado local y de servidor, efectos excepcionales, búsqueda de texto y estructura de pantalla"
+globs: frontend/**/src/**/*.tsx, frontend/**/src/**/*.jsx, frontend/**/src/hooks/**, frontend/**/src/utils/**, frontend/**/src/models/**
+alwaysApply: false
+---
+
+# Componentes y estado (React)
+
+Regla de la tecnología **React** (front creado con Vite; tipo «Frontend React» de la biblioteca de CI/CD). Mismas normas de producto que el resto de fronts de la compañía, implementación React. Stack: React [RELLENAR versión] + TypeScript estricto + Vite, Tailwind CSS 4 con clases `.<prefijo>-*` (`../ui-base.mdc`). Sin kits de componentes (MUI, Ant, Bootstrap).
+
+## Estructura
+
+```
+src/
+├── main.tsx            createRoot + providers (router, QueryClient, i18n)
+├── router/             rutas en 3 niveles y guards (`rutas-guards.mdc`)
+├── api/                cliente HTTP, `RUTAS` por módulo (`http-endpoints.mdc`)
+├── components/         compartidos: <Prefijo>Modal, <Prefijo>AlertDialog, <Prefijo>Datepicker, Spinner, GridHeaderFilter…
+├── hooks/              hooks compartidos (useAuth, useToast, useBusqueda…)
+├── modules/<modulo>/   pantallas del módulo: view-x/, modal-x/, ficha-x/, hooks/, api/
+├── pages/              login, main (shell) [RELLENAR: páginas públicas]
+├── locales/            traducciones (`i18n.mdc`)
+└── utils/, models/     funciones puras y tipos
+```
+
+Pantalla: un componente por archivo `PascalCase.tsx` en su carpeta (`view-x/`, `modal-x/`, `ficha-x/`); tipos en `models/`; lógica reutilizable en hooks `useX`; funciones puras en `utils/`.
+
+## Componentes y estado
+
+- Solo componentes de función con hooks; sin clases. Props tipadas con `type Props = {…}`; sin `any` salvo adaptadores de API sin tipar.
+
+| Necesidad | Usar | Evitar |
+|---|---|---|
+| Valor derivado | Cálculo en el render o `useMemo` si es caro | `useEffect` que hace `setState` |
+| Estado editable local | `useState` / `useReducer` con acciones explícitas | Mutar objetos o arrays del estado |
+| Datos del servidor (listas, fichas) | TanStack Query (`useQuery` / `useMutation`, invalidación por clave) | `useEffect` + `fetch` manual |
+| Estado global de sesión | Contexto `AuthProvider` + `useAuth()` (carga `me` una vez) | Variables globales o `localStorage` para la sesión |
+| API imperativa de terceros (mapa, calendario) | `useEffect` con limpieza y comentario `// efecto excepcional: <motivo>` | — |
+
+- `useEffect` nunca para cargar listados o fichas, calcular derivados ni lógica de negocio. Dependencias completas (regla `react-hooks/exhaustive-deps` activa).
+- Sin manipulación directa del DOM ni `window` en el JSX: se encapsula en un hook.
+- Sin `navigate()` para «refrescar»: se invalida la consulta.
+- Carga de listados: estado de la consulta + `.<prefijo>-grid-loading`. Operaciones bloqueantes: `<Spinner>`.
+- Búsquedas de texto (listados, AutoFilter, buscadores): **siempre** `coincideBusqueda` / `normalizarParaBusqueda` (`utils/busqueda-texto.ts`: NFD, sin marcas, minúsculas). Nunca `toLowerCase()` + `includes` a mano.
+- Tests junto al archivo (`X.test.tsx`) con Vitest + Testing Library; comportamiento visible, HTTP simulado con MSW o mocks del cliente.

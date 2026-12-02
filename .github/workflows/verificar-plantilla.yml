@@ -1,0 +1,24 @@
+# Comprueba la configuración agéntica del repo padre en cada PR (y en cada push a develop o main):
+# referencias entre reglas y contexto, frontmatter, JSON, sintaxis de los scripts y, si el proyecto
+# ya está arrancado, que no queden marcadores sin sustituir. Sin secretos ni permisos de escritura.
+name: Verificar configuración
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: node stack-config/configurar.mjs --verificar
+        run: node stack-config/configurar.mjs --verificar

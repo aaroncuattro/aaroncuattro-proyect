@@ -1,0 +1,49 @@
+---
+description: "Imports CSV siempre a UTF-8 (norma de la compañía, con sección por tecnología de backend); no confiar solo en la cabecera"
+globs: backend/**/*Csv*.php, backend/**/Importar*.php, backend/**/*csv*.py, backend/**/*csv*.ts
+alwaysApply: false
+---
+
+# Imports CSV → UTF-8
+
+La BD del proyecto es PostgreSQL en UTF-8. Todo texto que entre por importación CSV debe guardarse en UTF-8.
+
+Norma común a todas las tecnologías de backend: quitar el BOM, detectar Windows-1252 con una muestra del cuerpo (no solo de la cabecera) y una única utilidad compartida por servicio, sin helpers duplicados. Cualquier importador CSV nuevo pasa por Wild Bill.
+
+<!-- tech:laravel -->
+## Variante Laravel: obligatorio
+
+1. Usar **`App\Support\CsvEncoding`** en cualquier importación o exportación CSV nueva o tocada (`Importar*CsvService`, utilidades, etc.).
+2. **No** decidir la codificación solo con la primera línea: las cabeceras de Excel suelen ser ASCII y pasan `mb_check_encoding(..., 'UTF-8')` aunque el cuerpo sea Windows-1252.
+3. Flujo correcto:
+   - quitar el BOM (`CsvEncoding::quitarBom` / `normalizarContenido`);
+   - muestrear la cabecera y un trozo del cuerpo (`muestrearTrasCabecera` o equivalente, ≥64 KB);
+   - si `detectarConvertir1252` / `pareceWindows1252`, convertir cada línea con `CsvEncoding::linea` o `desdeWindows1252`;
+   - contenido en memoria con `CsvEncoding::normalizarContenido`.
+4. No crear helpers privados `aUtf8` / `pareceWindows1252` duplicados en cada servicio.
+
+<!-- /tech -->
+
+<!-- tech:nodejs -->
+## Variante Node.js
+
+- Una utilidad por servicio (`src/utils/csv-encoding.ts`) con la misma API conceptual; conversión desde Windows-1252 con `TextDecoder('windows-1252')` o `iconv-lite`.
+
+<!-- /tech -->
+
+<!-- tech:flask,fastapi -->
+## Variante Flask y FastAPI
+
+- Una utilidad por servicio (p. ej. `csv_encoding.py`) con la misma API conceptual: quitar BOM, muestrear cabecera y cuerpo (≥64 KB), convertir desde `cp1252` si procede y normalizar a UTF-8. Se crea en el primer importador.
+- Los importadores la usan siempre; nada de `decode` sueltos con `errors='replace'`.
+- Las importaciones en JSON no la necesitan (JSON es UTF-8 por norma).
+
+<!-- /tech -->
+
+## Por qué
+
+Un CSV exportado de Excel en español suele venir en Windows-1252. Sin conversión, la BD sustituye tildes y eñes por `?` o `U+FFFD` (textos ilegibles).
+
+## Referencia
+
+Implementación: `backend/[RELLENAR: repo]/app/Support/CsvEncoding.php` (Laravel) o `backend/[RELLENAR: repo]/csv_encoding.py` (Flask). Si el proyecto aún no la tiene, se crea en el primer importador con la API de arriba. La usan: [RELLENAR: importadores del proyecto].

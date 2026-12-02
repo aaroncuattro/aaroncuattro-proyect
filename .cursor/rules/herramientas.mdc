@@ -1,0 +1,11 @@
+---
+description: "Arranque local (local-dev) o configuración del proyecto (stack-config): lee local-dev/README.md o stack-config/README.md"
+alwaysApply: false
+---
+
+# Herramientas del repo padre
+
+- Arrancar, parar o diagnosticar el entorno local, `DEV_PROXY`, túnel, secretos o el alta de un servicio en `local-dev/services.json`: `local-dev/README.md`.
+- Datos del proyecto, tecnología de cada repo, añadir o quitar repos, guías `AGENTS.<repo>.md`, lo que falta (`--pendientes`), comprobar la configuración (`--verificar`, también antes de un PR del repo padre) o traer una versión nueva de la plantilla (`--actualizar`): `stack-config/README.md`.
+
+Lee solo la sección que necesites.

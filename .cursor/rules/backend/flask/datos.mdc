@@ -1,0 +1,14 @@
+---
+description: "Flask: implementación de datos (psycopg 3, get_db, db/schema.sql por servicio, SQL del FDW y bloqueo DB_COMPARTIDA)"
+globs: backend/**/db/**, backend/**/requirements*.txt, backend/**/comun.py
+alwaysApply: false
+---
+
+# Datos (Flask)
+
+Regla de la tecnología **Flask**. Normas de datos: `.cursor/rules/backend/login-propio/datos.mdc`. Aquí, la implementación Flask:
+
+- Conexión con psycopg 3 (`dict_row`) desde `get_db()` en `comun.py`, con `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` (en contenedor `POSTGRES_HOST=db`, `POSTGRES_PORT=5432`).
+- Esquema en `db/schema.sql` de cada servicio (copia fiel en `<proyecto>-db/db/`); el servicio que lee identidad versiona además `db/fdw-auth.sql` (tablas externas por columnas, sin contraseñas). Sin herramienta de migraciones sin aprobación del usuario.
+- Con `DB_COMPARTIDA=true` (literal `true`), el arranque no crea el primer administrador ni invalida sesiones, y nada cambia el esquema o borra en bloque; un test lo comprueba.
+- Tests con la PostgreSQL que aporta el entorno (`POSTGRES_*` o `TEST_PG_*`); nunca SQLite ni una BD de despliegue.

@@ -1,0 +1,11 @@
+---
+description: Límites globales, Git y seguridad del workspace.
+alwaysApply: true
+---
+
+- Raíz = repo de configuración (`.cursor/`, README, `frontend/AGENTS.front.md`, `backend/AGENTS.back.md`, `*/config-repos-*/`, `local-dev/`, `stack-config/`). Cada otra carpeta hija de `frontend/` o `backend/` es un repo Git independiente (excluido en `.gitignore`): ejecuta Git en el repo que cambias; nunca lo fuerces al Git raíz. No crees `scripts/` en la raíz: el arranque local es `local-dev/` (manual en `local-dev/README.md`; tecnología de cada repo: `stack-config/README.md`).
+- Antes de editar un repo lee `.cursor/context/02-repositorios.md`, la guía de zona (`AGENTS.front.md`/`AGENTS.back.md`) y la de su repo (`config-repos-*/AGENTS.<repo>.md`). Lee solo el contexto pertinente (índice: `.cursor/context/README.md`). Normas de código: `.cursor/rules/{frontend,backend}/`, se adjuntan por tipo de archivo; si planificas sin esos archivos abiertos, lee la indicada en `05-frontend.md`/`06-backend.md`. Nunca supongas datos `RELLENAR`: pregunta.
+- Git: rama `<tipo>/<descripcion>` desde `develop` actualizado al empezar, commits y push en ella, PR contra `develop` al cerrar (URL en el parte; el cuerpo dice que la rama se borra al fusionar). **El usuario fusiona siempre**; nunca se fusiona ni se pide fusionar con comprobaciones en rojo o en curso. Sin push directo ni merge a `develop`/`main`, sin force push salvo petición expresa o rebase acordado de tu rama. Tras el merge, borra la rama remota si sigue y la local. Detalle: `.cursor/context/13-ci-cd-metodologia.md`.
+- Secretos solo en el `.env` local no versionado o en secretos de GitHub (`PRE_ENV_FILE`/`PRO_ENV_FILE`). Nunca los leas, copies ni pegues en archivos, mensajes o partes.
+- Ningún agente despliega, opera servidores (SSH) ni aplica SQL en una BD de servidor. No edites `.github/workflows/` ni `deploy/` (excepciones en `13-ci-cd-metodologia.md`: `deployment.yml` solo `test`, `build`, `runtime.version` y `commands`, con aprobación). Entornos: solo `pre` y `pro`. Nada en PRO sin aprobación explícita.
+- Dependencias nuevas: justifícalas al Capitán. Cambios en reglas, subagentes, guías de zona o de repo requieren aprobación del usuario (Webster solo los propone).

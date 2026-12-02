@@ -1,0 +1,17 @@
+{
+  "plantilla": {
+    "version": "1.0.1"
+  },
+  "proyecto": "",
+  "nombre": "",
+  "organizacion": "",
+  "prefijo": "",
+  "hosts": {
+    "pre": "",
+    "pro": ""
+  },
+  "zonaHoraria": "",
+  "versiones": {},
+  "gestores": {},
+  "repos": []
+}

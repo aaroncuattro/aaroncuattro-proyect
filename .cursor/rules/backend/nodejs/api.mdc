@@ -1,0 +1,35 @@
+---
+description: "Node.js: servidor HTTP en TypeScript, rutas bajo /api, validación de entrada, sobre de respuesta, errores, salud y arranque"
+globs: backend/**/src/**/*.ts, backend/**/src/**/*.js, backend/**/package.json, backend/**/tsconfig*.json
+alwaysApply: false
+---
+
+# API (Node.js)
+
+Regla de la tecnología **Node.js** (tipo «Backend Node.js» de la biblioteca de CI/CD). Contratos en `.cursor/context/08-contratos.md`; norma del stack en `06-backend.md`. Las normas de producto de la API (sobre `{ code, mensaje, data }`, errores, ids, validación, límites) son las de `.cursor/rules/backend/login-propio/api.mdc`, norma común de los backends con login propio; aquí la implementación Node.js.
+
+## Stack y estructura
+
+- Node [RELLENAR versión, la del asistente: 22 por defecto], TypeScript estricto, framework [RELLENAR: Fastify | Express 5 | NestJS], gestor de paquetes el registrado por el asistente (npm, pnpm, yarn o bun) con el lock versionado.
+
+```
+src/server.ts        crea la app, registra rutas bajo /api, escucha en 0.0.0.0:$PORT
+src/routes/          un módulo por recurso
+src/schemas/         validación de entrada (Zod o JSON Schema del framework)
+src/services/        lógica de negocio (sin objetos del framework)
+src/db.ts            pool de `pg` y transacción por petición
+src/security.ts      sesión, CSRF y roles (`auth-permisos.mdc`)
+test/                tests con Vitest o node:test + supertest / inject del framework
+```
+
+## Normas
+
+- Todas las rutas bajo `/api`, incluida `GET /api/health` (sin autenticación, sin sobre, < 5 s). El backend nunca ve su prefijo público `/service-<servicio>`.
+- Toda entrada validada con esquema (Zod o el JSON Schema del framework) antes de tocar la lógica; tipos derivados del esquema.
+- Sobre común `{ code, mensaje, data }`: un manejador de errores central lo construye; las excepciones no controladas salen como `code: 1` y se registran sin datos sensibles.
+- Base de datos: `pg` con consultas parametrizadas (`$1`, `$2`); nunca SQL concatenado con datos del usuario. Transacción con `BEGIN`/`COMMIT`/`ROLLBACK` en un helper común.
+- Detrás del gateway: confiar en un solo proxy (`trustProxy: 1` en Fastify, `app.set('trust proxy', 1)` en Express) para que la IP del cliente sea la real.
+- Tamaño máximo del cuerpo: [RELLENAR: el del mapa del gateway] (`bodyLimit` / `express.json({ limit })`).
+- Scripts de `package.json`: `build` (si es TypeScript, `tsc` → `dist/`), `start` (`node dist/server.js`, lo usa el contenedor), `dev` (watch en local) y `test` (es el `test.command`: `npm test`). Escucha en el puerto de `PORT` (3000 por defecto en el asistente), en `0.0.0.0`.
+- Dependencias de desarrollo fuera de producción (`productionInstallCommand` del asistente: `npm ci --omit=dev`). Si cambias `start` o el punto de entrada, avísalo en el PR.
+- Sin front en el servicio: sin plantillas ni estáticos.

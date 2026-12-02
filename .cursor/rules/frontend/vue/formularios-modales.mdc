@@ -1,0 +1,24 @@
+---
+description: "Vue: formularios con VeeValidate y Zod, alta y edición en modal, Guardar cierra, fechas, foco y teclado, avisos y toasts"
+globs: frontend/**/modal-*/**, frontend/**/ficha-*/**, frontend/**/components/*Modal*.vue, frontend/**/components/*Datepicker*.vue, frontend/**/components/*AlertDialog*.vue, frontend/**/composables/useToast*
+alwaysApply: false
+---
+
+# Formularios, fichas y modales (Vue)
+
+Regla de la tecnología **Vue**. El comportamiento y el aspecto son norma de la compañía para cualquier front y están en `.cursor/rules/frontend/formularios-modales.mdc` (alta, edición y cierre; fechas; foco y teclado; fichas de página; modales y avisos; medidas y aspecto en `aspecto/formularios-modales.mdc`): léela y cúmplela igual. Aquí solo cambia la implementación.
+
+## Formularios
+
+- VeeValidate con esquema Zod (`toTypedSchema`): el esquema es la única fuente de validación; `useForm` + `defineField` o componentes `Field`. Nada de validaciones sueltas en `watch`.
+- Errores bajo cada campo con la clase de error del sistema visual; Guardar deshabilitado mientras la mutación está en curso.
+- **Guardar cierra**: tras la mutación correcta, toast de éxito, invalidación del listado y cierre del modal (vuelta a la ruta padre).
+- Alta y edición con **ruta hija** (`nuevo`, `:id/editar`) que pinta el modal sobre el listado (`rutas-guards.mdc`).
+- Fechas con el componente compartido `<<Prefijo>Datepicker>` (con `v-model`), nunca `type="date"` nativo; formato y zona como en la norma común, con `date-fns`.
+
+## Modales y avisos
+
+- Un único componente `<<Prefijo>Modal>` con `<Teleport to="body">`: foco al primer campo al abrir, Escape y clic completo en el overlay cierran, cabecera arrastrable, cuerpo con scroll propio. Solo el modal superior recibe Escape (pila de overlays en un composable).
+- Confirmaciones y bloqueos con `<<Prefijo>AlertDialog>` mediante `useAlertDialog().confirmar(...)`, nunca `window.confirm`.
+- Toasts con un composable `useToast()` y un contenedor en `App.vue`, con los tipos éxito, aviso y error de la norma común.
+- Clases `.<prefijo>-*` del sistema visual (`../ui-base.mdc`); `<style scoped>` solo si no cabe en el sistema visual.

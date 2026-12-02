@@ -1,0 +1,60 @@
+---
+description: "Norma común a todos los fronts: paneles CRUD: cabecera, búsqueda, menú contextual, AutoFilter tipo Excel, doble clic = editar, paginación y verificación de borrado"
+globs: frontend/**/view-*/**, frontend/**/components/grid-header-filter/**, frontend/**/components/GridHeaderFilter*
+alwaysApply: false
+---
+
+# Listados CRUD
+
+Norma común a todos los fronts (Angular, React, Vue); la implementación de cada tecnología está en su regla (`angular/`, `react/` o `vue/`) y las medidas y el aspecto del panel y del grid (clases `.<prefijo>-crud-panel`, `.<prefijo>-grid*`, `.<prefijo>-autofilter*`) en `aspecto/listados-crud.mdc`, que se adjunta al tocar hojas de estilo. Los fragmentos de código son de Angular. Se aplica a toda pantalla nueva de administración de una entidad, listado con búsqueda, filtros o exportación, o vista central con grid. No se aplica a formularios simples sin grid ni a cuadros de mando de solo lectura.
+
+Antes de crear un panel nuevo, el Capitán hace las preguntas del «Paso 0» (`.cursor/context/05-frontend.md`). La opción de menú y su ruta se crean según la regla de menú del backend y la de rutas de la tecnología del front (`rutas-guards.mdc`):
+- Backend Laravel: `backend/laravel/menu.mdc`. <!-- tech:laravel -->
+- Backend con login propio: `backend/login-propio/menu.mdc`. <!-- tech:login-propio -->
+
+## Zona superior
+
+- Cabecera: `<h1>` con el nombre del módulo y descripción breve debajo. A la derecha: toggle **Incluir inactivos** (recarga el grid), botón primario **Nueva [entidad]** con `+` y botón de tres puntos (menú contextual).
+- Búsqueda: input «Buscar en el listado...» (constante del proyecto) con botón escoba a la derecha. Busca con debounce de **400 ms** a partir de **2 caracteres** y al pulsar Enter. La escoba limpia el texto, los filtros avanzados y el orden, y recarga el listado inicial. Con filtros avanzados activos el input se deshabilita (tooltip «Filtros avanzados activos»): búsqueda de texto y filtros avanzados son excluyentes.
+- Menú contextual:
+  1. **Filtrar**: modal «Filtrar registros» con un campo por columna (Cancelar a la izquierda, Aplicar a la derecha). Al aplicar se deshabilita la búsqueda y se muestran chips.
+  2. **Quitar filtros**: elimina los filtros avanzados, reactiva la búsqueda y recarga.
+  3. **Exportar a Excel seleccionados (local)**: con 0 seleccionados, toast de error «Seleccione al menos un registro.».
+  4. **Exportar a Excel y enviar por correo**: misma validación, más un formulario con el email de destino.
+  5. **Exportar a JSON los seleccionados**: modal solo con «Nombre del archivo».
+  6. **Duplicar registro**: con 0, error; con más de 1, aviso «Solo puede seleccionar un registro.»; con 1, duplica y refresca.
+
+## Grid
+
+- Columna 0: checkbox maestro (página visible) y checkbox por fila. Columnas de datos: clic ordena ascendente, descendente y sin orden (indicador ↑ / ↓). Última columna **Acciones**, no ordenable.
+- **AutoFilter tipo Excel (obligatorio en cada columna filtrable):** embudo en la cabecera, nunca un input bajo el título. Menú:
+  1. Ordenar de A a Z y de Z a A.
+  2. **Borrar filtro de «{Columna}»** (deshabilitado si no hay filtro).
+  3. **Filtros de texto ›**: Es igual a…, No es igual a…, Contiene…, No contiene…, Empieza por…, Termina en…, Está vacío, No está vacío. Los que piden valor abren un minidiálogo con Aceptar y Cancelar.
+  4. Campo **Buscar** que filtra la lista de valores.
+  5. Lista de valores con checkbox: **(Seleccionar todo)**, los valores distintos de la columna e «(Vacías)».
+  6. **Aceptar** y **Cancelar**.
+
+  Sin «Ordenar/Filtrar por color» ni «Vista de hoja». Al abrir se cargan los valores distintos (`GET …/valores-filtro?columna=`); sin filtro previo, todos marcados. Aceptar con todos marcados quita el filtro; con un subconjunto, `filtro_in[col]=a||b||c`; sin ninguno, la columna queda vacía. Filtro de texto: `filtro_texto[col]=operador:valor`. Ordenar desde el menú aplica `sort_by` / `sort_dir`. Escape o clic fuera cancela. El embudo queda activo mientras haya filtro. Complementa al buscador global, no lo sustituye.
+- **Doble clic = editar (norma fija en todos los grids, también los anidados):** la fila lleva `<prefijo>-grid-row-editable`, `title="Doble clic para editar"` y `(dblclick)` con la misma acción que el botón Editar. La celda de acciones hace `(dblclick)="$event.stopPropagation()"` y sus botones paran la propagación del `click`. El botón Editar se mantiene.
+
+Ejemplo en Angular (en React, `onDoubleClick` y `stopPropagation()` en los manejadores; en Vue, `@dblclick` y `@dblclick.stop` / `@click.stop`):
+
+```html
+<tr class="<prefijo>-grid-row-editable" title="Doble clic para editar" (dblclick)="abrirEditar(item)">
+  …
+  <td class="<prefijo>-grid__td-acciones" (dblclick)="$event.stopPropagation()">
+    <button type="button" class="<prefijo>-btn-icon" title="Editar" (click)="abrirEditar(item); $event.stopPropagation()">✎</button>
+  </td>
+</tr>
+```
+
+- Filas: columna Activo con píldoras Activo / Inactivo; inactivas con `tr.is-inactive`. Acciones según permisos: **Editar**, **Desactivar** (con verificación) y **Eliminar** (solo `admin_global`; para el resto `display: none`, no deshabilitado).
+- Pie: a la izquierda «N.º registros: [total filtrado]»; a la derecha filas por página (10, 25, 50, 100), «Mostrando [x]-[y] de [total] registros», «← Anterior» y «Siguiente →» (deshabilitado el que no aplica).
+- Jerarquías en maestros ([RELLENAR: maestros jerárquicos del proyecto, si los hay]): `padre_id` nullable con auto-FK; validar que no haya auto-referencia ni ciclos; listado con nombre indentado (`nombre_arbol`) y columna «[Entidad] padre»; selector de padre indentado que excluye el nodo y sus descendientes.
+- Estado del grid (orden, página, filtros) **solo en memoria** (estado del componente: signals en Angular, `useState`/`useReducer` en React, `ref` en Vue), ni en la URL ni en `localStorage`. El panel es parametrizable (entidad, columnas, endpoints): nunca nombres ni URLs fijos en el componente genérico.
+
+## Verificación de desactivar y eliminar
+
+1. **Mostrar código:** título «Verificación de desactivación» o «Verificación de borrado»; subtítulo «Anote el código mientras esté visible para confirmar [nombre_registro].»; recuadro «CÓDIGO DE VERIFICACIÓN» con un código aleatorio de 6 caracteres alfanuméricos en monoespacio y color acento; cuenta atrás de 5 s («Podrá confirmar en Ns...») que al llegar a 0 abre el paso 2. Botones **Generar otra clave** y **Cancelar**.
+2. **Confirmar código:** mismo título; recuadro `★ ★ ★ ★ ★ ★`; aviso «El código ya no se muestra. Escriba exactamente el que apareció (o genere una nueva clave y empiece de nuevo).»; input «Código de verificación»; toggle (apagado) «Confirmo que deseo ejecutar esta acción de forma irreversible.». Botones **Cancelar**, **Generar otra clave** (vuelve al paso 1) y **Desactivar / Eliminar definitivamente** (rojo), activo solo con código correcto y toggle encendido.

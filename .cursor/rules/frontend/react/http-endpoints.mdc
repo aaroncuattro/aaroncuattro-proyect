@@ -1,0 +1,35 @@
+---
+description: "React: RUTAS por módulo, prefijos /service-*, proxy de Vite con DEV_PROXY, sesión por cookie, CSRF y llamadas HTTP"
+globs: frontend/**/src/api/**, frontend/**/*.endpoints.ts, frontend/**/vite.config.*, frontend/**/src/main.tsx, frontend/**/src/pages/login/**, frontend/**/.env.example
+alwaysApply: false
+---
+
+# HTTP y endpoints (React)
+
+Regla de la tecnología **React**. Contratos en `.cursor/context/08-contratos.md`; sesión según la tecnología del backend (`06-backend.md`).
+
+## Llamadas al backend
+
+- `RUTAS` general en `src/api/endpoints.ts` (sesión, usuario, menú) y `RUTAS` por módulo en `modules/<modulo>/api/<modulo>.endpoints.ts`. Nada de URLs literales en componentes.
+- Prefijos por servicio: `/service-auth`, `/service-<servicio>` ([RELLENAR], registrados en `08-contratos.md`); siempre relativos al origen del front. Nunca host ni puerto de un backend, ni `VITE_*` con URLs de API o secretos (lo que empieza por `VITE_` acaba en el bundle).
+- Un único cliente (`src/api/http.ts`) sobre `fetch` con `credentials: 'include'`, que:
+  - lee el sobre del backend y lanza un error tipado con el mensaje (`readApiErrorMessage`);
+  - ante `401` limpia la sesión y lleva a `/login` (salvo en el `POST` de login);
+  - añade la cabecera CSRF en mutaciones si el patrón la usa (cookie `[RELLENAR]` → `X-CSRF-Token`);
+  - muestra el toast de error salvo que la llamada pida no hacerlo.
+- Lecturas con `useQuery` (clave = `[modulo, recurso, params]`); mutaciones con `useMutation` e invalidación de las claves afectadas.
+
+## Proxy de desarrollo (`vite.config.ts`)
+
+`server.proxy` se construye desde `DEV_PROXY` (lo fija `node local-dev/start.mjs`; formato en `local-dev/README.md`). Sin la variable, el servidor de desarrollo no arranca.
+
+La configuración completa del proxy (`vite.config.ts`) está en `.cursor/rules/frontend/vite/proxy.mdc`, común a React y Vue.
+
+- HTTPS obligatorio en local (cookies `Secure`): `@vitejs/plugin-basic-ssl` o certificado de `mkcert`; el orquestador arranca `vite --host 127.0.0.1 --port <puerto>`.
+- Build: `npm run build` → `dist/` (lo que espera la biblioteca: `outputDirectory: dist`); lo sirve el nginx del scaffold con salud `/health`. `test.command`: `npm test` (Vitest en modo `run`, sin modo watch en CI).
+
+## Sesión
+
+- Patrón Laravel (SAML) <!-- tech:laravel -->: `/login` navega (navegación completa) a `/service-auth/saml/login?return=<origen>/auth/callback`; `/auth/callback` canjea el código con `POST /service-auth/auth/canje` y carga `me` (flujo en `.cursor/rules/backend/laravel/auth-permisos.mdc`).
+- Patrones con login propio (Flask, FastAPI, Node.js) <!-- tech:login-propio -->: formulario de usuario y contraseña con `POST` a `RUTAS.auth.login`; `GET me` al arrancar (siembra la cookie CSRF); empresa activa si aplica (regla `auth-permisos.mdc` del backend).
+- El front nunca lee ni guarda tokens; la sesión es una cookie `HttpOnly`.

@@ -1,0 +1,21 @@
+---
+description: "Flask: implementación de la API (rutas con @app.route o Blueprint bajo /api, sobre en after_request, get_db, validación, límites y arranque con gunicorn)"
+globs: backend/**/*.py, backend/**/requirements*.txt, backend/**/pyproject.toml
+alwaysApply: false
+---
+
+# API (Flask)
+
+Regla de la tecnología **Flask** (tipo «Backend Flask» de la biblioteca de CI/CD). Normas de producto de la API: `.cursor/rules/backend/login-propio/api.mdc`. Aquí, la implementación Flask.
+
+- Rutas de cada servicio en su `app.py` (o en Blueprints que planifique Nixon) con `@app.route` / `@api.get`, todas bajo `/api` (un `Blueprint("api", __name__, url_prefix="/api")`), incluida `GET /api/health`.
+- Id por query con una función común `take_arg` (entero positivo; si falta, el mensaje de la norma).
+- Sobre: un `after_request` envuelve todo JSON de `/api/*` en `{ code, mensaje, data }`; los manejadores devuelven `jsonify(...)` con `{"error": "..."}` en los errores o los datos en el éxito. Un `errorhandler(Exception)` devuelve `code: 1` y registra la excepción.
+- Base de datos: `with get_db() as db` (psycopg 3 con `dict_row`; una transacción por bloque, commit al salir), consultas parametrizadas `%s`.
+- Validación con `isinstance` (sin aceptar `bool` como entero), longitudes y conjuntos cerrados; normalización de usuario y email en funciones comunes.
+- Tamaño máximo: `app.config["MAX_CONTENT_LENGTH"]` igual que el gateway; `Cache-Control: no-store` en `/api/*`.
+- Detrás del gateway: `app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)` para que `request.remote_addr` sea la IP real.
+- Utilidades comunes en `comun.py`, iguales en todos los servicios Flask del proyecto, con tests que las fijan.
+- Arranque en contenedor: gunicorn (lo fija el asistente: `--workers 2 --worker-class gthread --threads 8 --timeout 60 --bind 0.0.0.0:8000 app:app`); gunicorn **debe** estar en `requirements.txt` o `pyproject.toml`. Si cambias el módulo o el objeto (`app:app`), avísalo en el PR. En local, `python app.py` en el puerto de `PORT`.
+- Dependencias fijadas (`==`) por servicio, cada uno solo con lo que usa; `pytest` en `requirements-dev.txt` (o grupo de desarrollo). `test.command`: `pytest`, con el cliente de pruebas de Flask.
+- Sin front en el servicio: sin rutas de página, `templates/` ni `static/`.

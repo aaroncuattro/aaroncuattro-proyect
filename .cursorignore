@@ -1,0 +1,17 @@
+# Lo que Cursor no debe indexar ni ofrecer a los agentes (no cambia lo que versiona Git).
+# Material inactivo de tecnologías que el proyecto no usa: se gestiona con stack-config/configurar.mjs.
+stack-config/catalogo/
+stack-config/globs-base.json
+# Secretos y estado del arranque local.
+local-dev/secrets.local.env
+local-dev/*.local.env
+local-dev/**/.env
+local-dev/.run/
+# Dependencias y salidas de build de los repos hijos.
+**/node_modules/
+**/vendor/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/dist/
+**/.angular/

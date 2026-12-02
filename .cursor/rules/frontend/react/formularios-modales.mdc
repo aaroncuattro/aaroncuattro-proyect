@@ -1,0 +1,24 @@
+---
+description: "React: formularios con React Hook Form y Zod, alta y edición en modal, Guardar cierra, fechas, foco y teclado, avisos y toasts"
+globs: frontend/**/modal-*/**, frontend/**/ficha-*/**, frontend/**/components/*Modal*, frontend/**/components/*Datepicker*, frontend/**/components/*AlertDialog*, frontend/**/hooks/useToast*
+alwaysApply: false
+---
+
+# Formularios, fichas y modales (React)
+
+Regla de la tecnología **React**. El comportamiento y el aspecto son norma de la compañía para cualquier front y están en `.cursor/rules/frontend/formularios-modales.mdc` (secciones «Alta, edición y cierre», «Fechas», «Foco y teclado», «Fichas de página», «Modales y avisos»; medidas y aspecto en `aspecto/formularios-modales.mdc`): léela y cúmplela igual. Aquí solo cambia la implementación.
+
+## Formularios
+
+- React Hook Form + Zod (`zodResolver`): el esquema Zod es la única fuente de validación del formulario; tipos con `z.infer`. Un componente controlado por campo complejo (`Controller`); nada de estado duplicado del formulario en `useState`.
+- Errores bajo cada campo con la clase de error del sistema visual; el botón Guardar se deshabilita mientras la mutación está en curso.
+- **Guardar cierra**: tras `useMutation` correcto, toast de éxito, invalidación de la consulta del listado y cierre del modal (vuelta a la ruta padre).
+- Alta y edición con **ruta hija** (`nuevo`, `:id/editar`) que pinta el modal sobre el listado (`rutas-guards.mdc`).
+- Fechas con el componente compartido `<<Prefijo>Datepicker>`, nunca `type="date"` nativo; formato y zona como en la norma común, con `date-fns`.
+
+## Modales y avisos
+
+- Un único componente `<<Prefijo>Modal>` (portal en `document.body`): foco al primer campo al abrir, Escape y clic completo en el overlay cierran, cabecera arrastrable, cuerpo con scroll propio. Solo el modal superior recibe Escape (pila de overlays en un hook compartido).
+- Confirmaciones y bloqueos con `<<Prefijo>AlertDialog>` mediante un hook (`useAlertDialog().confirmar(...)`), nunca `window.confirm`.
+- Toasts con un proveedor propio (`ToastProvider` + `useToast()`), con los tipos éxito, aviso y error de la norma común.
+- Clases `.<prefijo>-*` del sistema visual (`../ui-base.mdc`); sin estilos en línea salvo posiciones calculadas.

@@ -1,0 +1,18 @@
+---
+description: "Flask: implementación de login, sesión por cookie, CSRF y roles (argon2-cffi, hooks before_request, decoradores de rol)"
+globs: backend/**/*.py
+alwaysApply: false
+---
+
+# Autenticación y permisos (Flask)
+
+Regla de la tecnología **Flask**. Normas de identidad: `.cursor/rules/backend/login-propio/auth-permisos.mdc` (todo cambio pasa por Wild Bill). Aquí, la implementación Flask:
+
+- Contraseñas con `argon2-cffi` (`PasswordHasher`, argon2id); verificación contra un hash ficticio si el usuario no existe.
+- `service-auth` fija y borra la cookie de sesión con `response.set_cookie(..., httponly=True, samesite="Lax", secure=SESSION_SECURE, path="/")`; en BD solo el SHA-256 del token (`hashlib`).
+- Un `before_request` (`protect`) resuelve la sesión (`session_user`; en los servicios que no son `service-auth`, de solo lectura sobre las tablas externas) y comprueba el CSRF con `hmac.compare_digest` en `POST`, `PUT`, `PATCH` y `DELETE`, salvo las rutas públicas declaradas.
+- Roles con decoradores (`admin_required`, `super_required` o equivalentes) en cada ruta.
+- Un `after_request` deja la cookie CSRF en los `GET` de `/api/*` cuando falta.
+- IP del cliente: `request.remote_addr` con `ProxyFix` (`flask/api.mdc`).
+- Primer administrador e invalidación de sesiones al arrancar: en el arranque de `service-auth`, omitidos con `DB_COMPARTIDA=true`.
+- Tests de login, bloqueo, CSRF y permisos por rol con el cliente de pruebas de Flask.

@@ -1,0 +1,48 @@
+---
+description: "React y Vue: proxy de desarrollo de Vite construido desde DEV_PROXY (vite.config.ts)"
+globs: frontend/**/vite.config.*
+alwaysApply: false
+---
+
+# Proxy de desarrollo de Vite (React y Vue)
+
+Regla común a los fronts con Vite (React y Vue). `server.proxy` de `vite.config.ts` se construye desde `DEV_PROXY` (lo fija `node local-dev/start.mjs`; formato en `local-dev/README.md`). Sin la variable, el servidor de desarrollo no arranca; el build y los tests no la necesitan.
+
+```ts
+// Proxy de desarrollo. DEV_PROXY viene del entorno (node local-dev/start.mjs).
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react'; // en Vue: import vue from '@vitejs/plugin-vue';
+
+export default defineConfig(({ command }) => {
+  const raw = process.env.DEV_PROXY;
+  // Solo el servidor de desarrollo necesita el proxy; build y tests no.
+  if (command === 'serve' && !process.env.VITEST && !raw) {
+    throw new Error('Falta DEV_PROXY. Arranca desde la raíz con node local-dev/start.mjs.');
+  }
+  const { publicOrigin, backends } = raw ? JSON.parse(raw) : { publicOrigin: '', backends: [] };
+  const origen = publicOrigin ? new URL(publicOrigin) : null;
+  return {
+  plugins: [react()], // en Vue: [vue()]
+  server: {
+    proxy: Object.fromEntries(
+      backends.map(({ prefix, target }) => [
+        prefix,
+        {
+          target, // termina en /api en local; sin /api hacia PRE
+          changeOrigin: true,
+          secure: false,
+          rewrite: (path: string) => path.replace(new RegExp(`^${prefix}`), ''),
+          cookieDomainRewrite: '',
+          cookiePathRewrite: '/',
+          headers: origen
+            ? { 'X-Forwarded-Host': origen.host, 'X-Forwarded-Proto': origen.protocol.replace(':', ''), 'X-Forwarded-Prefix': prefix }
+            : {},
+        },
+      ]),
+    ),
+  },
+  };
+});
+```
+
+- HTTPS obligatorio en local (cookies `Secure`): `@vitejs/plugin-basic-ssl` o certificado de `mkcert`; el orquestador arranca `vite --host 127.0.0.1 --port <puerto>`.

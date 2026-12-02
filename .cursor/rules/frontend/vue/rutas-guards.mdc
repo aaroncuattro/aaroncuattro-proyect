@@ -1,0 +1,26 @@
+---
+description: "Vue: rutas en 3 niveles con Vue Router, guard global de sesión y de permiso, rutas del menú"
+globs: frontend/**/src/router/**, frontend/**/src/**/*.routes.ts, frontend/**/src/**/menu*.ts
+alwaysApply: false
+---
+
+# Rutas y guards (Vue)
+
+Regla de la tecnología **Vue**. Rutas en 3 niveles y guards, norma común de la compañía.
+
+## Rutas
+
+Vue Router [RELLENAR versión] con `createRouter` + `createWebHistory`, en tres niveles:
+1. `router/index.ts`: rutas públicas (`login` y, en el patrón Laravel, `auth/callback`; [RELLENAR: páginas públicas]) y `main` con el layout del shell, `meta: { requiresAuth: true }` y `children: modulesRoutes`.
+2. `modules/modules.routes.ts`: spread de las rutas de todos los módulos.
+3. `modules/<modulo>/<modulo>.routes.ts`: export camelCase (`<modulo>Routes`) con path prefijado (`<modulo>/<slug>`), de modo que la URL queda `/main/<modulo>/…`. Modales de alta y edición como rutas hijas (`nuevo`, `:id/editar`).
+
+- Componentes de pantalla con import dinámico por módulo si el bundle lo pide; nunca rutas de módulo sueltas en el nivel 1.
+- Las URLs bajo `/main` no cambian sin aviso explícito. Ninguna ruta empieza por `service-` ni `api`.
+
+## Guards
+
+- `router.beforeEach` global: si `to.meta.requiresAuth` y no hay sesión (`useAuthStore`, que carga `me` una vez), guarda la URL pedida en `sessionStorage` (`<prefijo>-return`) y redirige a `/login`.
+- Permisos con `meta: { permiso: '…' }` o `meta: { roles: […] }` comprobados en el mismo guard; sin permiso, vuelta a `/main` con aviso. Ocultar una entrada de menú no es seguridad: el backend comprueba cada ruta.
+- Menú con backend Laravel: el que sirve `service-auth` (`.cursor/rules/backend/laravel/menu.mdc`), con rutas que coinciden con `opciones_menu.ruta`. <!-- tech:laravel -->
+- Menú con login propio: fijo por rol en `src/router/menu.ts` (`.cursor/rules/backend/login-propio/menu.mdc`). <!-- tech:login-propio -->

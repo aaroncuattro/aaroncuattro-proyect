@@ -1,0 +1,44 @@
+---
+description: "Vue: componentes SFC con Composition API, estado reactivo y de servidor, watchers excepcionales, búsqueda de texto y estructura de pantalla"
+globs: frontend/**/src/**/*.vue, frontend/**/src/composables/**, frontend/**/src/stores/**, frontend/**/src/utils/**, frontend/**/src/models/**
+alwaysApply: false
+---
+
+# Componentes y estado (Vue)
+
+Regla de la tecnología **Vue** (front creado con Vite; tipo «Frontend Vue» de la biblioteca de CI/CD). Mismas normas de producto que el resto de fronts de la compañía, implementación Vue. Stack: Vue [RELLENAR versión] + TypeScript estricto + Vite, Tailwind CSS 4 con clases `.<prefijo>-*` (`../ui-base.mdc`). Sin kits de componentes (Vuetify, Element, Bootstrap).
+
+## Estructura
+
+```
+src/
+├── main.ts             createApp + plugins (router, Pinia, i18n)
+├── router/             rutas en 3 niveles y guards (`rutas-guards.mdc`)
+├── api/                cliente HTTP, `RUTAS` por módulo (`http-endpoints.mdc`)
+├── components/         compartidos: <Prefijo>Modal, <Prefijo>AlertDialog, <Prefijo>Datepicker, Spinner, GridHeaderFilter…
+├── composables/        useAuth, useToast, useBusqueda, useAlertDialog…
+├── stores/             stores de Pinia (solo estado global: sesión, preferencias)
+├── modules/<modulo>/   pantallas del módulo: view-x/, modal-x/, ficha-x/, composables/, api/
+├── pages/              login, main (shell) [RELLENAR: páginas públicas]
+├── locales/            traducciones (`i18n.mdc`)
+└── utils/, models/     funciones puras y tipos
+```
+
+## Componentes y estado
+
+- Single File Components con `<script setup lang="ts">` y Composition API; sin Options API. Props con `defineProps<…>()`, eventos con `defineEmits<…>()`, `v-model` de componente con `defineModel()`.
+
+| Necesidad | Usar | Evitar |
+|---|---|---|
+| Valor derivado | `computed()` | `watch` que asigna otro `ref` |
+| Estado editable local | `ref()` / `reactive()` con funciones de acción | Mutar props |
+| Datos del servidor (listas, fichas) | TanStack Query para Vue (`useQuery` / `useMutation`) o un composable `useRecurso()` con estado de carga y error | `onMounted` + `fetch` repartido por componentes |
+| Estado global de sesión | Store de Pinia `useAuthStore` (carga `me` una vez) | Variables globales o `localStorage` para la sesión |
+| API imperativa de terceros | `watch` / `onMounted` con limpieza y comentario `// watcher excepcional: <motivo>` | — |
+
+- `watch`/`watchEffect` nunca para cargar listados o fichas, calcular derivados ni lógica de negocio.
+- Sin `window` ni acceso directo al DOM en la plantilla: se encapsula en un composable o con `useTemplateRef`.
+- Sin `router.replace` para «refrescar»: se invalida o se recarga la consulta.
+- Carga de listados: estado de la consulta + `.<prefijo>-grid-loading`. Operaciones bloqueantes: `<Spinner>`.
+- Búsquedas de texto: **siempre** `coincideBusqueda` / `normalizarParaBusqueda` (`utils/busqueda-texto.ts`: NFD, sin marcas, minúsculas). Nunca `toLowerCase()` + `includes` a mano.
+- Tests junto al archivo (`X.spec.ts`) con Vitest + `@vue/test-utils` (o Testing Library para Vue); comportamiento visible, HTTP simulado con MSW o mocks del cliente.

@@ -1,0 +1,17 @@
+---
+description: "Norma común a todos los fronts: voz, tratamiento, idiomas y textos fijos de la interfaz"
+globs: frontend/**/assets/i18n/**, frontend/**/src/locales/**, frontend/**/src/index.html
+alwaysApply: false
+---
+
+# Voz y textos
+
+Norma común a todos los fronts (Angular, React, Vue). Se aplica también al escribir cualquier texto visible. La mecánica de traducciones de cada tecnología está en su regla `i18n.mdc`; identidad y voz del producto en `.cursor/context/09-identidad.md`.
+
+## Voz
+
+- Idioma, variante y tratamiento: [RELLENAR] (por ejemplo, español de España con tratamiento de **usted**: «Seleccione al menos un registro.»). Textos breves; los errores dicen qué hacer.
+- Demás idiomas de interfaz: [RELLENAR] (un JSON por idioma y módulo).
+- Título de la ventana: [RELLENAR]. `index.html` con `lang` del idioma por defecto.
+- Columna Activo: «Activo» / «Inactivo». Otros booleanos de negocio pueden usar «Sí» / «No».
+- Placeholder de búsqueda: «Buscar en el listado...». Enlace de vuelta: «← Volver al listado» o «← Volver a {contexto}».

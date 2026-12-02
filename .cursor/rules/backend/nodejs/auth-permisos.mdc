@@ -1,0 +1,18 @@
+---
+description: "Node.js: login propio, sesión por cookie, CSRF y roles como hooks o middleware"
+globs: backend/**/src/security*.ts, backend/**/src/routes/**, backend/**/src/server.ts
+alwaysApply: false
+---
+
+# Autenticación y permisos (Node.js)
+
+Regla de la tecnología **Node.js**. Las normas de identidad (login con usuario y contraseña, bloqueo, argon2id, sesión por cookie con hash en BD, CSRF de doble envío, empresa activa, roles, claves de máquina) son las de `.cursor/rules/backend/login-propio/auth-permisos.mdc`, norma común de los backends con login propio: cúmplelas igual. Todo cambio aquí pasa por Wild Bill.
+
+Implementación en Node.js:
+
+- Contraseñas con `argon2` (argon2id); comparación del token de sesión por su hash SHA-256 (`crypto.createHash`) y del CSRF con `crypto.timingSafeEqual`.
+- `service-auth` emite y borra la cookie de sesión `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` con `SESSION_SECURE=1` (`@fastify/cookie` o `cookie-parser`); nunca devuelve el token en el cuerpo.
+- Un hook o middleware de sesión (`preHandler` en Fastify, middleware en Express) resuelve el usuario y la empresa activa y responde `401` sin tocar la sesión si no vale; otro comprueba el CSRF en `POST`, `PUT`, `PATCH` y `DELETE`; los roles con una función `requiereRol(...roles)` por ruta. Las rutas públicas (`/api/login`, `/api/health`, [RELLENAR]) se registran aparte para no heredar los hooks.
+- La cookie CSRF se deja en los `GET` de `/api/*` cuando falta.
+- Sin CORS: front y API comparten origen.
+- Tests de login, bloqueo, CSRF y permisos por rol.

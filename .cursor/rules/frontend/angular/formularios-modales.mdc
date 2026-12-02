@@ -1,0 +1,14 @@
+---
+description: "Angular: formularios con Signal Forms y controles propios (implementación de la norma común de formularios)"
+globs: frontend/**/modal-*/**, frontend/**/ficha-*/**, frontend/**/components/*-datepicker/**, frontend/**/*.component.ts
+alwaysApply: false
+---
+
+# Formularios (Angular)
+
+Regla de la tecnología **Angular**. Comportamiento y aspecto de formularios, fichas, modales, avisos y toasts: `../formularios-modales.mdc` (norma común; medidas y aspecto en `../aspecto/formularios-modales.mdc`). Aquí, la implementación Angular:
+
+- **Signal Forms** (`@angular/forms/signals`): el modelo es un `signal()` con los datos; el formulario se crea con `form(modelo, esquema)` y cada control se enlaza con `[formField]` (directiva `FormField`). La validación va en el esquema (`required`, `email`, `minLength`, validadores propios); `value()`, `valid()`, `errors()` y `touched()` de cada campo son signals.
+- **Prohibido** `FormsModule` / `ngModel` y `ReactiveFormsModule` / `FormGroup` / `FormControl`.
+- Mientras Signal Forms sea una API experimental en la versión de Angular del proyecto, la versión menor de Angular va fijada en `package.json` y se revisan las notas de versión antes de actualizar.
+- Controles propios (datepicker, selectores): implementan `FormValueControl<T>` con `value = model<T>()`.

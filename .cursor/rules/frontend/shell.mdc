@@ -1,0 +1,67 @@
+---
+description: "Shell de la app autenticada, layout sin scroll de documento, menú lateral, login, página pública y logo"
+globs: frontend/**/pages/main/**, frontend/**/pages/login/**, frontend/**/pages/auth-callback/**, frontend/**/pages/publico/**, frontend/**/app.component.*, frontend/**/src/App.tsx, frontend/**/src/App.vue, frontend/**/src/layouts/**, frontend/**/src/main.css, frontend/**/src/styles.css, frontend/**/src/tailwind.css, frontend/**/src/index.html
+alwaysApply: false
+---
+
+# Shell y layout
+
+Aspecto general en `ui-base.mdc`. Regla común a todos los fronts (Angular, React, Vue): los nombres de archivo y componentes son los de Angular; en React y Vue se aplican a sus equivalentes (`App.tsx`/`App.vue`, `pages/main` o `layouts/`).
+
+## Layout (comportamiento)
+
+La aplicación autenticada **nunca** desborda el viewport: prohibido el scroll de `html` / `body`.
+
+| Pieza | Regla |
+|---|---|
+| `html` | `height: 100%`, `max-height: 100dvh`, `overflow: hidden` (fuera de `@layer`) |
+| `body`, `app-root` | `height` / `max-height: 100%`, `overflow: hidden` |
+| `app-main` | `position: fixed; inset: 0; overflow: hidden` |
+| `.<prefijo>-shell` | Flex, `height: 100%`, `overflow: hidden`; host del sidebar como flex-item fijo de 16rem con `min-height: 0` |
+| `.<prefijo>-shell-main` | Columna flex, `flex: 1 1 0%`, `min-width: 0`, `min-height: 0`, `overflow: hidden` |
+| `.<prefijo>-shell-header` | `flex: 0 0 auto`. El «Volver» lo pone `ShellBackNavService`; no se repite el título de la marca |
+| `.<prefijo>-shell-content` | `flex: 1 1 0%`, `height: 0`, `min-height: 0`; `overflow-y: auto` solo como red de seguridad |
+| Host de cada ruta | `display: block; height: 100%; min-height: 0` |
+
+Al crear un formulario o una ficha de página:
+1. Host a `height: 100%` y `min-height: 0`.
+2. Raíz (`.<prefijo>-page--ficha` o equivalente) en columna flex a `height: 100%`.
+3. Cabecera de ficha (título, metadatos y acciones) y pestañas con `flex: 0 0 auto`.
+4. Cuerpo (tarjeta o panel de pestaña) con `flex: 1 1 0%`, `min-height: 0`, `overflow: hidden`.
+5. Regiones de datos (grids, paneles dobles, listas) con `flex: 1`, `min-height: 0`, `overflow: auto`. Prohibido apilar `max-height: Nvh` fijos.
+6. Formularios cortos de alta: caben sin scroll; si no, scroll solo en el cuerpo del modal.
+
+Login, `auth/callback` y páginas públicas quedan fuera del shell. `auth/callback` solo muestra un indicador de carga centrado mientras canjea el código.
+
+## Shell y menú lateral (aspecto)
+
+- `.<prefijo>-shell`: menú fijo de **16rem** + `.<prefijo>-shell-main` (columna que ocupa el resto). Fondo `--<prefijo>-bg`.
+- `.<prefijo>-shell-header`: una fila (`px-4 py-3`, borde inferior); «Volver» a la izquierda y nombre de usuario a la derecha (`0.875rem`). Sin logo ni título.
+- `.<prefijo>-back-link`: color danger, `0.875rem`, peso 500, sin subrayado (solo en hover), flecha + texto con hueco `0.25rem`.
+- `.<prefijo>-sidebar`: fondo elevated, borde derecho, padding `1rem 0.75rem`. Tres zonas: logo (`margin-bottom: 1rem`, sin texto al lado), `.<prefijo>-sidebar__nav` (scroll propio) y `.<prefijo>-sidebar__footer` (borde superior, `padding-top: 0.75rem`, `margin-top: 0.5rem`) con **Cerrar sesión**.
+- `.<prefijo>-sidebar-link`: flex, `gap: 0.625rem`, padding `0.5rem 0.75rem`, radio `0.5rem`, icono SVG 18×18. Reposo transparente y muted; hover elevated-2 y texto; activo (`.is-active`) primario al 16 % y texto primario a 600.
+- Grupo plegable (`.<prefijo>-sidebar-group`): mismo enlace a ancho completo con chevron 14×14 que gira con `.is-open`; hijos en `__hijos` con `margin-left: 0.55rem` y borde izquierdo de 1 px; enlace anidado `--nested` a `0.8125rem` y `padding-left: 0.85rem`. Los grupos empiezan cerrados.
+- Cerrar sesión usa la clase activa (fondo primario suave, texto primario) e icono de salida.
+
+## Login y página pública
+
+- Login: página a pantalla completa con fondo `--<prefijo>-bg` y tarjeta centrada (`max-width: 24rem`, padding `2rem`) con: logo de login, subtítulo [RELLENAR] (`0.875rem`, muted), acción de acceso (botón primario a ancho completo; «Entrando...» mientras está ocupado), error (`0.875rem`, danger, `role="alert"`) y pie (`0.75rem`, muted).
+- Página pública (si el producto la tiene): fuera del shell, mismo fondo y marca, tarjeta con `max-width: 42rem`.
+
+## Logo y favicon
+
+Viven en los assets del repo front y se sirven en la raíz del sitio:
+
+| Archivo (repo front) | Uso |
+|---|---|
+| `public/logo.png` | [RELLENAR: descripción del logo] con fondo transparente |
+| `public/favicon.ico` | [RELLENAR: descripción del favicon] en cuadrado transparente, 16/32/48 px |
+
+Descripción del logo (forma, colores y proporción): [RELLENAR]. Se usa siempre el PNG.
+
+| Sitio | Clase | Tamaño |
+|---|---|---|
+| Menú lateral y página pública | `.<prefijo>-brand-logo` | Alto `2.35rem`, ancho automático, `max-width: 100%`, `object-fit: contain` |
+| Login | `.<prefijo>-brand-logo--login` | Alto `3.4rem`, centrado, margen inferior `0.85rem`; dentro de un `h1` (el `alt` es el nombre accesible) |
+
+`<img class="<prefijo>-brand-logo" src="logo.png" alt="[RELLENAR: nombre del producto]" />`.

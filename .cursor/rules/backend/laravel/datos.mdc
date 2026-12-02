@@ -1,0 +1,46 @@
+---
+description: "Variante Laravel: Esquema y modelo de dominio: migraciones, bloqueo de la BD compartida, tablas, relaciones y reglas del modelo"
+globs: backend/**/database/**, backend/**/app/Models/**, backend/**/app/Providers/AppServiceProvider.php, backend/**/config/database.php, backend/**/.env.example, backend/**/phpunit.xml
+alwaysApply: false
+---
+
+# Datos (variante Laravel)
+
+Regla de la tecnología **Laravel**.
+
+Instancia, bases de datos, datos personales y copias en `.cursor/context/07-datos.md`; quién aplica SQL y migraciones en el servidor, en `14-stack-despliegue.md`. Lipton define el cambio antes de que Toye lo implemente.
+
+## Esquema
+
+- Solo el servicio dueño crea migraciones y ejecuta `php artisan migrate` sobre su BD.
+- El esquema se define únicamente con migraciones (`php artisan make:migration`), desde la primera tabla; no hay volcado SQL de partida ni se copian tablas o datos de otras BD. Nunca se edita una migración ya aplicada: se añade otra.
+- Las BD se crean vacías; los datos de negocio entran por los importadores CSV y los catálogos fijos por seeders en el despliegue (`07-datos.md`).
+- Prohibido `migrate:fresh` o `migrate:reset` fuera de una base desechable.
+- Migraciones compatibles con la versión anterior (primero se añade; en otro despliegue se quita): el despliegue de un repo no espera a los demás. En el servidor las aplica `commands.post_deploy` (añadirlo requiere aprobación) o Infra; nunca un agente ni un PC de desarrollo.
+- Restricciones en la BD, no solo en el código: CHECK de estados y roles, únicos de negocio, FK con su acción dentro de cada BD e índices de las consultas frecuentes. Sin FK entre BD distintas: las consultas que dependen de esas columnas cruzan con la conexión de solo lectura.
+- Lipton define cualquier cambio de tabla, columna, índice o relación antes de que Toye lo implemente.
+
+## BD compartida (túnel)
+
+Un backend del disco (`node local-dev/start.mjs --backend=<id>` sin `--db`) usa por el túnel la BD de PRE, la misma que usan los servicios desplegados en PRE (`local-dev/README.md`). Una migración o un seeder lanzado desde un equipo cambiaría el esquema o los datos de todos.
+
+- El orquestador fuerza `DB_COMPARTIDA=true` con el túnel (con `--db` la quita). Arrancado a mano contra el túnel, el `.env` del backend lleva `DB_COMPARTIDA=true`.
+- Cada backend implementa el bloqueo desde su creación, en `AppServiceProvider::boot()`: si `config('database.compartida')` (`env('DB_COMPARTIDA', false)` en `config/database.php`) es `true`, llama a `DB::prohibitDestructiveCommands()` y registra un listener de `Illuminate\Console\Events\CommandStarting` que aborta, con un mensaje que explica el motivo, `migrate`, `migrate:*`, `db:seed`, `db:wipe` y `schema:dump`, y en `service-auth` también `saml2:create-tenant`, `saml2:update-tenant`, `saml2:delete-tenant` y `saml2:restore-tenant`. Sin excepción por `--force` ni por entorno.
+- Las migraciones y seeders de PRE y PRO solo los aplica el despliegue. Para probar una migración en local se usa el fixture `postgres-dev` (`--db`) u otra BD desechable con `DB_COMPARTIDA=false`.
+- Los tests nunca usan la BD del túnel ni una de despliegue: la conexión de tests la aporta el entorno de ejecución (PostgreSQL efímera en CI) y `phpunit.xml` la lee de variables de entorno (`11-convenciones.md`). `backend/<proyecto>-db/fixtures/postgres-dev/` es contrato de CI: no es la BD del día a día ni el `db` del servidor.
+- Un test de cada backend comprueba que, con `DB_COMPARTIDA=true`, `migrate` se aborta.
+
+## Modelo de dominio (`<proyecto>-[RELLENAR]`)
+
+Fuente de verdad: las migraciones. Cuando un cambio de esquema altera este resumen, Lipton propone su actualización al Capitán en el mismo trabajo; se aplica con aprobación del usuario (`workspace.mdc`). Una tabla por BD de dominio si hay varias.
+
+| Bloque | Tablas | Relaciones clave (acción en FK) |
+|---|---|---|
+| [RELLENAR] | [RELLENAR] | [RELLENAR] |
+
+Reglas del modelo:
+- Sin tablas de menú, usuarios ni permisos en las BD de dominio: viven en `<proyecto>-auth` (regla `laravel/auth-permisos.mdc`).
+- [RELLENAR: prefijos de tablas y excepciones]
+- [RELLENAR: timestamps y soft delete en catálogos]
+- [RELLENAR: estados, ENUM de aplicación y catálogos]
+- [RELLENAR: triggers, CHECK y únicos de negocio]

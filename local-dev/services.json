@@ -1,0 +1,231 @@
+{
+  "_comentario": "Catálogo del arranque local. Lo rellena node stack-config/configurar.mjs (una entrada por repo de stack-config/stack.json); estas entradas son ejemplos de cada runtime y se sustituyen al configurar.",
+  "publicOrigin": "https://127.0.0.1:4200",
+  "skipDirs": [
+    "[RELLENAR: proyecto]-db",
+    "[RELLENAR: proyecto]-gateway"
+  ],
+  "tunnel": {
+    "localPort": 5433,
+    "remoteHost": "127.0.0.1",
+    "remotePort": 5432
+  },
+  "database": {
+    "id": "postgres-dev",
+    "path": "backend/[RELLENAR: proyecto]-db/fixtures/postgres-dev",
+    "engine": "postgres",
+    "startWhen": "flag-db",
+    "port": 5432
+  },
+  "secrets": {
+    "file": "local-dev/secrets.local.env",
+    "providers": {
+      "bitwarden": {
+        "items": {
+          "SSH_HOST": {
+            "item": "[RELLENAR: Nombre del proyecto] PRE SSH",
+            "field": "uri"
+          },
+          "SSH_PORT": {
+            "item": "[RELLENAR: Nombre del proyecto] PRE SSH",
+            "field": "port"
+          },
+          "SSH_USER": {
+            "item": "[RELLENAR: Nombre del proyecto] PRE SSH",
+            "field": "username"
+          },
+          "[RELLENAR: SERVICIO LARAVEL]_POSTGRES_PASSWORD": {
+            "item": "[RELLENAR: Nombre del proyecto] [RELLENAR: servicio laravel] postgres",
+            "field": "password"
+          },
+          "[RELLENAR: SERVICIO FLASK]_POSTGRES_PASSWORD": {
+            "item": "[RELLENAR: Nombre del proyecto] [RELLENAR: servicio flask] postgres",
+            "field": "password"
+          }
+        }
+      },
+      "keepass": {
+        "items": {
+          "SSH_HOST": {
+            "entry": "[RELLENAR: Nombre del proyecto] PRE SSH",
+            "attribute": "URL"
+          },
+          "SSH_PORT": {
+            "entry": "[RELLENAR: Nombre del proyecto] PRE SSH",
+            "attribute": "Notes"
+          },
+          "SSH_USER": {
+            "entry": "[RELLENAR: Nombre del proyecto] PRE SSH",
+            "attribute": "UserName"
+          },
+          "[RELLENAR: SERVICIO LARAVEL]_POSTGRES_PASSWORD": {
+            "entry": "[RELLENAR: Nombre del proyecto] [RELLENAR: servicio laravel] postgres",
+            "attribute": "Password"
+          },
+          "[RELLENAR: SERVICIO FLASK]_POSTGRES_PASSWORD": {
+            "entry": "[RELLENAR: Nombre del proyecto] [RELLENAR: servicio flask] postgres",
+            "attribute": "Password"
+          }
+        }
+      }
+    }
+  },
+  "backends": [
+    {
+      "id": "[RELLENAR: id laravel]",
+      "runtime": "laravel",
+      "path": "backend/[RELLENAR: proyecto]-service-[RELLENAR: servicio laravel]",
+      "port": 5001,
+      "prefix": "/service-[RELLENAR: servicio laravel]",
+      "localTarget": "http://127.0.0.1:5001/api",
+      "preTarget": "https://[RELLENAR: host PRE]/service-[RELLENAR: servicio laravel]",
+      "envDefaults": {
+        "DB_CONNECTION": "pgsql",
+        "DB_DATABASE": "[RELLENAR: proyecto]-[RELLENAR: servicio laravel]",
+        "DB_USERNAME": "[RELLENAR: proyecto]_[RELLENAR: servicio laravel]",
+        "TZ": "[RELLENAR: p. ej. Europe/Madrid]"
+      },
+      "secretEnv": {
+        "DB_PASSWORD": [
+          "[RELLENAR: SERVICIO LARAVEL]_POSTGRES_PASSWORD",
+          "POSTGRES_[RELLENAR: SERVICIO LARAVEL]_PASSWORD",
+          "POSTGRES_PASSWORD"
+        ]
+      },
+      "requiredEnv": [
+        "DB_DATABASE",
+        "DB_USERNAME",
+        "DB_PASSWORD",
+        "APP_KEY"
+      ]
+    },
+    {
+      "id": "[RELLENAR: id flask]",
+      "runtime": "flask",
+      "path": "backend/[RELLENAR: proyecto]-service-[RELLENAR: servicio flask]",
+      "port": 5002,
+      "prefix": "/service-[RELLENAR: servicio flask]",
+      "localTarget": "http://127.0.0.1:5002/api",
+      "preTarget": "https://[RELLENAR: host PRE]/service-[RELLENAR: servicio flask]",
+      "envDefaults": {
+        "POSTGRES_DB": "[RELLENAR: proyecto]-[RELLENAR: servicio flask]",
+        "POSTGRES_USER": "[RELLENAR: proyecto]_[RELLENAR: servicio flask]",
+        "SESSION_SECURE": "1",
+        "FLASK_DEBUG": "0",
+        "TZ": "[RELLENAR: p. ej. Europe/Madrid]"
+      },
+      "secretEnv": {
+        "POSTGRES_PASSWORD": [
+          "[RELLENAR: SERVICIO FLASK]_POSTGRES_PASSWORD",
+          "POSTGRES_[RELLENAR: SERVICIO FLASK]_PASSWORD",
+          "POSTGRES_PASSWORD"
+        ]
+      },
+      "requiredEnv": [
+        "POSTGRES_USER",
+        "POSTGRES_DB",
+        "POSTGRES_PASSWORD",
+        "SESSION_SECURE"
+      ]
+    },
+    {
+      "id": "[RELLENAR: id fastapi]",
+      "runtime": "fastapi",
+      "path": "backend/[RELLENAR: proyecto]-service-[RELLENAR: servicio fastapi]",
+      "port": 5003,
+      "prefix": "/service-[RELLENAR: servicio fastapi]",
+      "localTarget": "http://127.0.0.1:5003/api",
+      "preTarget": "https://[RELLENAR: host PRE]/service-[RELLENAR: servicio fastapi]",
+      "entry": "main:app",
+      "envDefaults": {
+        "POSTGRES_DB": "[RELLENAR: proyecto]-[RELLENAR: servicio fastapi]",
+        "POSTGRES_USER": "[RELLENAR: proyecto]_[RELLENAR: servicio fastapi]",
+        "SESSION_SECURE": "1",
+        "TZ": "[RELLENAR: p. ej. Europe/Madrid]"
+      },
+      "secretEnv": {
+        "POSTGRES_PASSWORD": [
+          "[RELLENAR: SERVICIO FASTAPI]_POSTGRES_PASSWORD",
+          "POSTGRES_PASSWORD"
+        ]
+      },
+      "requiredEnv": [
+        "POSTGRES_USER",
+        "POSTGRES_DB",
+        "POSTGRES_PASSWORD"
+      ]
+    },
+    {
+      "id": "[RELLENAR: id nodejs]",
+      "runtime": "nodejs",
+      "path": "backend/[RELLENAR: proyecto]-service-[RELLENAR: servicio nodejs]",
+      "port": 5004,
+      "prefix": "/service-[RELLENAR: servicio nodejs]",
+      "localTarget": "http://127.0.0.1:5004/api",
+      "preTarget": "https://[RELLENAR: host PRE]/service-[RELLENAR: servicio nodejs]",
+      "entry": "src/server.js",
+      "envDefaults": {
+        "POSTGRES_DB": "[RELLENAR: proyecto]-[RELLENAR: servicio nodejs]",
+        "POSTGRES_USER": "[RELLENAR: proyecto]_[RELLENAR: servicio nodejs]",
+        "SESSION_SECURE": "1",
+        "TZ": "[RELLENAR: p. ej. Europe/Madrid]"
+      },
+      "secretEnv": {
+        "POSTGRES_PASSWORD": [
+          "[RELLENAR: SERVICIO NODEJS]_POSTGRES_PASSWORD",
+          "POSTGRES_PASSWORD"
+        ]
+      },
+      "requiredEnv": [
+        "POSTGRES_USER",
+        "POSTGRES_DB",
+        "POSTGRES_PASSWORD"
+      ]
+    }
+  ],
+  "frontends": [
+    {
+      "id": "web",
+      "runtime": "angular",
+      "path": "frontend/[RELLENAR: repo angular]",
+      "port": 4200,
+      "needsDevProxy": true,
+      "serveArgs": [
+        "serve",
+        "--ssl",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "4200"
+      ]
+    },
+    {
+      "id": "[RELLENAR: id react]",
+      "runtime": "react",
+      "path": "frontend/[RELLENAR: repo react]",
+      "port": 5173,
+      "needsDevProxy": true,
+      "serveArgs": [
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "5173",
+        "--strictPort"
+      ]
+    },
+    {
+      "id": "[RELLENAR: id vue]",
+      "runtime": "vue",
+      "path": "frontend/[RELLENAR: repo vue]",
+      "port": 5174,
+      "needsDevProxy": true,
+      "serveArgs": [
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "5174",
+        "--strictPort"
+      ]
+    }
+  ]
+}

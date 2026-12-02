@@ -1,0 +1,25 @@
+---
+description: "Login propio (Flask, FastAPI, Node.js): menú lateral fijo por rol, definido en el front"
+globs: frontend/**/resources/menuClass.ts, frontend/**/src/router/menu.ts
+alwaysApply: false
+---
+
+# Menú lateral (login propio)
+
+Regla común a los backends con login propio (Flask, FastAPI, Node.js). Con Laravel no aplica: el menú lo administra `service-auth`. Aquí no hay `opciones_menu`, accesos por usuario ni `/api/menu/*`: el menú es fijo y depende del rol en la empresa activa.
+
+## Dónde vive
+
+- Definición en el front: `src/app/resources/menuClass.ts` (Angular) o `src/router/menu.ts` (React, Vue), con la ruta, el texto (clave i18n), el icono y los roles de cada entrada. Las rutas coinciden con las de `<modulo>.routes.ts`.
+- El rol sale de `GET /service-auth/me`. Ocultar una entrada no es seguridad: el backend comprueba el rol en cada ruta (`login-propio/auth-permisos.mdc`) y cada ruta del front lleva su guard (regla `rutas-guards.mdc` de la tecnología del front).
+
+## Árbol
+
+| Sección | Entrada | Ruta | Roles |
+|---|---|---|---|
+| [RELLENAR] | [RELLENAR] | `/main/<modulo>/<slug>` | [RELLENAR] |
+
+## Normas
+
+- Una pantalla nueva añade su entrada a `menuClass.ts` con sus roles en el mismo trabajo y su guard en la ruta.
+- Pasar a un menú administrado es un cambio de esta regla que aprueba el usuario.
