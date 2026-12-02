@@ -1,6 +1,6 @@
 ---
 description: "Login propio (Flask, FastAPI, Node.js): API de los servicios (rutas bajo /api, ids por query, sobre { code, mensaje, data }, errores y validación)"
-globs: backend/**/*.py, backend/**/src/**/*.ts, backend/**/src/**/*.js
+globs: backend/aaroncuattro-microservice-generador-de-presupuestos/**/*.py, backend/aaroncuattro-microservice-generador-de-presupuestos/**/src/**/*.ts, backend/aaroncuattro-microservice-generador-de-presupuestos/**/src/**/*.js
 alwaysApply: false
 ---
 
@@ -10,11 +10,11 @@ Norma de producto común a los backends con login propio: Flask, FastAPI y Node.
 
 ## Normas
 
-- Rutas bajo `/api`, incluida `GET /api/health`. Una ruta vive en un solo servicio. Un recurso por ruta y el id por query (`?[RELLENAR: p. ej. emp, usr]=`), leído con una función común (entero positivo; si falta, «El parámetro x es obligatorio»).
-- Respuesta: todo JSON de `/api/*` va en el sobre `{ "code": 0|1|2, "mensaje": "...", "data": ... }` (0 correcto, 1 error del servidor, 2 error de la petición), construido en un único punto común (hook, middleware o manejador de errores), nunca a mano en cada ruta. Las excepciones no controladas salen como `{code: 1, mensaje: "[RELLENAR: texto genérico]"}` y se registran. `GET /api/health` no usa el sobre.
+- Rutas bajo `/api`, incluida `GET /api/health`. Una ruta vive en un solo servicio. En este producto el id va en la ruta (`08-contratos.md`), no en la query.
+- Respuesta: todo JSON de `/api/*` de un microservicio FastAPI va en el sobre `{ "code": 0|1|2, "mensaje": "...", "data": ... }` (0 correcto, 1 error del servidor, 2 error de la petición), construido en un único punto común, nunca a mano en cada ruta. Las excepciones no controladas salen como `{code: 1, mensaje: "No se ha podido completar la operación"}` y se registran. `GET /api/health` no usa el sobre. `service-auth` (Laravel) usa `{ data }` y `{ message }`.
 - Errores: recurso fuera del alcance del usuario `404` con «X no encontrado»; sin sesión `401`; sin rol `403`; validación `400` con un mensaje que dice qué corregir. Textos en el idioma y tratamiento de `09-identidad.md`.
 - Base de datos: una transacción por petición o bloque, consultas parametrizadas; nunca se interpola en SQL un valor del usuario. Los nombres de tabla variables solo salen de mapas cerrados.
 - Validación en el servidor de todo lo que llega: tipos (sin aceptar booleanos como enteros), longitudes, listas con máximo, valores de dominio de conjuntos cerrados y normalización (usuario, email).
-- Tamaño máximo de petición: [RELLENAR: p. ej. 4 MiB], igual que el gateway. Respuestas de `/api/*` con `Cache-Control: no-store`.
-- APIs con consumidores fuera del workspace (p. ej. una API de máquinas con clave): contrato que nunca cambia sin aprobación del usuario. [RELLENAR, o «ninguna»]
+- Tamaño máximo de petición: 10 MiB, el mismo que el proxy de Hestia. Respuestas de `/api/*` con `Cache-Control: no-store`.
+- APIs con consumidores fuera del workspace: ninguna.
 - Código nuevo: funciones pequeñas con nombre en inglés; comentarios en español solo cuando expliquen el porqué. Utilidades comunes iguales en todos los servicios de la misma tecnología, con tests que fijan su comportamiento; un paquete compartido lo decide Nixon. La estructura interna de cada servicio la planifica Nixon y la aprueba el usuario.

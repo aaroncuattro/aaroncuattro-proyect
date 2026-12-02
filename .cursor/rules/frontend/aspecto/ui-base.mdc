@@ -10,44 +10,53 @@ Valores de la norma `../ui-base.mdc` (común a todos los fronts). Se adjunta al 
 
 ## Color
 
-Tokens del tema por defecto (`:root`; [RELLENAR: oscuro o claro]):
+Tokens del tema por defecto (`:root`; claro, paleta verde y morado):
 
 | Token | Valor | Papel |
 |---|---|---|
-| `--<prefijo>-primary` | [RELLENAR] | Acción principal, foco, ítem activo, scroll, día seleccionado |
-| `--<prefijo>-primary-hover` | [RELLENAR] | Hover del primario |
-| `--<prefijo>-primary-contrast` | [RELLENAR] | Texto sobre primario |
-| `--<prefijo>-bg` | [RELLENAR] | Fondo de la aplicación |
-| `--<prefijo>-bg-elevated` | [RELLENAR] | Sidebar, tarjetas, inputs, filas, modales |
-| `--<prefijo>-bg-elevated-2` | [RELLENAR] | Cabecera de tabla, hover de fila, secundario, solo lectura |
-| `--<prefijo>-border` | [RELLENAR] | Bordes y separadores |
-| `--<prefijo>-text` | [RELLENAR] | Texto principal |
-| `--<prefijo>-text-muted` | [RELLENAR] | Etiquetas, descripciones, iconos en reposo, cabeceras de grid |
-| `--<prefijo>-success` | [RELLENAR] | Activo, éxito |
-| `--<prefijo>-danger` | [RELLENAR] | Error, inactivo, «Volver», destruir |
-| `--<prefijo>-warning` | [RELLENAR] | Aviso, N/A |
-| `--<prefijo>-info` | [RELLENAR] | Información |
-| `--<prefijo>-accent` | [RELLENAR] | Acento secundario; no sustituye al primario |
-| `--<prefijo>-shadow` | `0 8px 24px rgb(0 0 0 / 0.35)` | Tarjetas, menús, modales |
+| `--aaroncuattro-primary` | `#10963F` | Acción principal, foco, ítem activo, scroll, día seleccionado, marco, nombre y eslogan |
+| `--aaroncuattro-primary-hover` | `#0C7A32` | Hover del primario |
+| `--aaroncuattro-primary-contrast` | `#FFFFFF` | Texto sobre primario |
+| `--aaroncuattro-bg` | `#E4F5EA` | Fondo de la aplicación |
+| `--aaroncuattro-bg-elevated` | `#FFFFFF` | Sidebar, tarjetas, inputs, filas, modales |
+| `--aaroncuattro-bg-elevated-2` | `#F4FBF6` | Cabecera de tabla, hover de fila, secundario, solo lectura |
+| `--aaroncuattro-border` | `#C5DECE` | Bordes y separadores |
+| `--aaroncuattro-text` | `#14261C` | Texto principal |
+| `--aaroncuattro-text-muted` | `#4E6B59` | Etiquetas, descripciones, iconos en reposo, cabeceras de grid |
+| `--aaroncuattro-success` | `#10963F` | Activo, éxito |
+| `--aaroncuattro-danger` | `#083D1A` | Error, inactivo, «Volver», destruir |
+| `--aaroncuattro-warning` | `#5C3D9E` | Aviso, N/A |
+| `--aaroncuattro-info` | `#8B5CF6` | Información |
+| `--aaroncuattro-accent` | `#8B5CF6` | Secundario: prompt `>`, cursor `_` y acentos puntuales. No sustituye al primario |
+| `--aaroncuattro-shadow` | `0 8px 24px rgb(20 38 28 / 0.12)` | Tarjetas, menús, modales |
 
-Tema alternativo (`:root[data-theme='<tema>']`), solo redefine fondos, borde, textos y sombra: [RELLENAR: valores]. Activación: `document.documentElement.setAttribute('data-theme', '<tema>')`; quitar el atributo vuelve al tema por defecto.
+Tema oscuro del producto (`:root[data-theme='malva']`), paleta malva y lima entera. Activación: `document.documentElement.setAttribute('data-theme', 'malva')`; quitar el atributo vuelve al verde y morado. Borgoña (`borgona`), gris (`gris`) y carbón (`carbon`) están en `09-identidad.md` y no se activan solos.
+
+| Token | `malva` |
+|---|---|
+| `--aaroncuattro-primary` / hover / contrast | `#8A7290` / `#74607A` / `#1A121C` |
+| `--aaroncuattro-bg` / elevated / elevated-2 / border | `#2D1F36` / `#3A2946` / `#463352` / `#5C4A66` |
+| `--aaroncuattro-text` / muted | `#F4F0E8` / `#C4B6C8` |
+| `--aaroncuattro-success` / info / warning / danger | `#9DD62B` / `#C4B0CA` / `#C6E86A` / `#1A121C` |
+| `--aaroncuattro-accent` | `#9DD62B` |
+| `--aaroncuattro-shadow` | `0 8px 24px rgb(0 0 0 / 0.45)` |
 
 Mezclas que se repiten:
 
 | Uso | Mezcla |
 |---|---|
-| Ítem de menú activo | `color-mix(in srgb, var(--<prefijo>-primary) 16%, transparent)` |
-| Hover de menú tipo Excel | `color-mix(in srgb, var(--<prefijo>-primary) 16%, var(--<prefijo>-bg-elevated))` |
+| Ítem de menú activo | `color-mix(in srgb, var(--aaroncuattro-primary) 16%, transparent)` |
+| Hover de menú tipo Excel | `color-mix(in srgb, var(--aaroncuattro-primary) 16%, var(--aaroncuattro-bg-elevated))` |
 | Píldora de estado | 22 % del color semántico; texto en el color puro |
 | Badge con borde (ficha) | 12–14 % de fondo y 35–40 % de borde |
 | Punto de estado | Color puro + halo `0 0 0 3px` al 25 % |
 | Overlay de modal / alerta / visor de foto | `rgb(0 0 0 / 0.5)` / `0.55` / `0.72` |
 
-`*` lleva `border-color: var(--<prefijo>-border)`.
+`*` lleva `border-color: var(--aaroncuattro-border)`.
 
 ## Tipografía
 
-`font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;`. Monoespacio: `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`.
+`font-family: 'Space Grotesk', sans-serif;` (Google Fonts, pesos 300–700). Monoespacio: `'Space Mono', ui-monospace, monospace` (pesos 400 y 700), para `aa4`, código, identificadores y datos.
 
 | Papel | Tamaño | Peso | Color | Notas |
 |---|---|---|---|---|
@@ -74,7 +83,7 @@ Mezclas que se repiten:
 | Página (listado y ficha) | Padding `0.75rem 1rem`; ancho 100 % |
 | Huecos | Título–herramientas `0.75rem`; campos de una fila `0.55rem`–`0.75rem`; filas de formulario denso `0.55rem` |
 
-Scrollbars globales (`*` y `::-webkit-scrollbar*`): ancho `0.5rem`; pulgar `--<prefijo>-primary` (hover `--<prefijo>-primary-hover`), radio completo, borde transparente de 2 px con `background-clip: padding-box`; pista y esquina transparentes; Firefox `scrollbar-width: thin`.
+Scrollbars globales (`*` y `::-webkit-scrollbar*`): ancho `0.5rem`; pulgar `--aaroncuattro-primary` (hover `--aaroncuattro-primary-hover`), radio completo, borde transparente de 2 px con `background-clip: padding-box`; pista y esquina transparentes; Firefox `scrollbar-width: thin`.
 
 ## Iconos
 
@@ -86,20 +95,20 @@ Base: `inline-flex`, `gap: 0.375rem`, `0.875rem`, padding `0.5rem 1rem`, radio `
 
 | Clase | Aspecto |
 |---|---|
-| `.<prefijo>-btn-primary` | Fondo primario, texto primary-contrast, peso 600, hover primary-hover; deshabilitado con opacidad 0.5 |
-| `.<prefijo>-btn-secondary` | Elevated-2, borde 1 px, texto, peso 500; hover con fondo `--<prefijo>-border`. «Desactivar»: texto danger, borde danger al 45 %, hover danger al 12 % |
-| `.<prefijo>-btn-danger` | Fondo danger, texto `#fff`, peso 600 |
-| `.<prefijo>-btn-icon` | Caja 2×2rem, elevated, borde, muted; hover texto y elevated-2 |
+| `.aaroncuattro-btn-primary` | Fondo primario, texto primary-contrast, peso 600, hover primary-hover; deshabilitado con opacidad 0.5 |
+| `.aaroncuattro-btn-secondary` | Elevated-2, borde 1 px, texto, peso 500; hover con fondo `--aaroncuattro-border`. «Desactivar»: texto danger, borde danger al 45 %, hover danger al 12 % |
+| `.aaroncuattro-btn-danger` | Fondo danger, texto `--aaroncuattro-bg`, peso 600 |
+| `.aaroncuattro-btn-icon` | Caja 2×2rem, elevated, borde, muted; hover texto y elevated-2 |
 
 ## Píldoras y estados
 
 | Clase | Aspecto |
 |---|---|
-| `.<prefijo>-badge` | `inline-flex`, padding `0.125rem 0.5rem`, radio completo, `0.6875rem`, 600, mayúsculas; fondo 22 % del color y texto puro |
+| `.aaroncuattro-badge` | `inline-flex`, padding `0.125rem 0.5rem`, radio completo, `0.6875rem`, 600, mayúsculas; fondo 22 % del color y texto puro |
 | `-ok` / `-ko`, `-off` / `-na` | Success («Activo») / danger («Inactivo», «KO») / warning («N/A») |
-| `.<prefijo>-status-badge` | Padding `0.2rem 0.55rem`, `0.7rem`, 600, **con borde**; base elevated-2. Modificadores semánticos del dominio: [RELLENAR] (por ejemplo `--ok`, `--fail`, `--neutral`) |
-| `.<prefijo>-status-dot` | Círculo de `0.5rem`; modificadores semánticos con halo de 3 px al 25 %; neutro muted sin halo |
+| `.aaroncuattro-status-badge` | Padding `0.2rem 0.55rem`, `0.7rem`, 600, **con borde**; base elevated-2. Modificadores: `--ok`, `--ko`, `--aviso`, `--info`, `--off`, `--na` |
+| `.aaroncuattro-status-dot` | Círculo de `0.5rem`; modificadores semánticos con halo de 3 px al 25 %; neutro muted sin halo |
 
 ## Pestañas
 
-`.<prefijo>-tabs` (flex, `gap: 0.35rem`) y `.<prefijo>-tab` (padding `0.4rem 0.9rem`, `0.875rem`, 500, muted, radio `0.5rem`). Hover: texto y elevated-2. Activa (`.is-active`): chip con elevated-2 y borde.
+`.aaroncuattro-tabs` (flex, `gap: 0.35rem`) y `.aaroncuattro-tab` (padding `0.4rem 0.9rem`, `0.875rem`, 500, muted, radio `0.5rem`). Hover: texto y elevated-2. Activa (`.is-active`): chip con elevated-2 y borde.

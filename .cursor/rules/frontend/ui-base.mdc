@@ -6,19 +6,19 @@ alwaysApply: false
 
 # UI base (aspecto)
 
-Regla común a todos los fronts (Angular, React, Vue). Tokens y clases en `src/tailwind.css`, importado por la hoja global (`src/styles.css` en Angular; `src/main.css` en React y Vue). Prefijo obligatorio `<prefijo>` en variables CSS y clases. Sin kits de componentes (Angular Material, MUI, Vuetify, Bootstrap) ni clases `.mdc-*`. Si un proyecto copia estas reglas y cambia el prefijo, renombra a la vez cada token y cada clase. Resumen de identidad en `.cursor/context/09-identidad.md`. Si un cambio altera el contrato visual, propón el cambio de la regla al Capitán en el mismo trabajo; se aplica con aprobación del usuario (`workspace.mdc`).
+Regla común a todos los fronts (Angular, React, Vue). Tokens y clases en `src/tailwind.css`, importado por la hoja global (`src/styles.css` en Angular; `src/main.css` en React y Vue). Prefijo obligatorio `aaroncuattro` en variables CSS y clases. Sin kits de componentes (Angular Material, MUI, Vuetify, Bootstrap) ni clases `.mdc-*`. Si un proyecto copia estas reglas y cambia el prefijo, renombra a la vez cada token y cada clase. Resumen de identidad en `.cursor/context/09-identidad.md`. Si un cambio altera el contrato visual, propón el cambio de la regla al Capitán en el mismo trabajo; se aplica con aprobación del usuario (`workspace.mdc`).
 
 Los valores (tokens, mezclas, tipografía, medidas, scroll y aspecto de cada clase) están en `aspecto/ui-base.mdc`, que se adjunta al tocar hojas de estilo.
 
 ## Norma
 
-- Color: solo tokens `--<prefijo>-*` (tema por defecto en `:root`, tema alternativo con `data-theme`); nunca colores fijos de un solo tema (por ejemplo `#fff` en menús flotantes). No existe un token `--<prefijo>-surface`.
-- Tipografía: la pila del sistema; monoespacio solo para códigos, identificadores y fechas ISO. Números que se comparan en una pastilla fija (año, paginación): `font-variant-numeric: tabular-nums`.
+- Color: solo tokens `--aaroncuattro-*` (tema por defecto en `:root`, tema alternativo con `data-theme`); nunca colores fijos de un solo tema (por ejemplo `#fff` en menús flotantes). No existe un token `--aaroncuattro-surface`.
+- Tipografía: **Space Grotesk** para texto, títulos y eslogan; **Space Mono** para `aa4`, `aaroncuattro`, códigos, identificadores y fechas ISO. Números que se comparan en una pastilla fija (año, paginación): `font-variant-numeric: tabular-nums`.
 - Página (listado y ficha) a ancho completo, sin `max-w-*` ni `mx-auto`. Con `prefers-reduced-motion: reduce`, el spinner y el toast no animan.
 - Iconos: SVG en línea, de trazo (`stroke: currentColor`); ni Material Icons ni familias de pago. En reposo muted; activo primario.
-- Botones: `.<prefijo>-btn-primary` (una acción por contexto: Entrar, Guardar, Nuevo; el «+» va dentro, antes del texto), `.<prefijo>-btn-secondary` (Cancelar, Anterior/Siguiente, Quitar filtros, acciones de fila; «Desactivar» en su variante danger), `.<prefijo>-btn-danger` (confirmar un borrado) y `.<prefijo>-btn-icon` (acción sin etiqueta en barras densas).
-- Píldoras y estados: `.<prefijo>-badge` con `-ok` / `-ko`, `-off` / `-na` (Activo / Inactivo, KO / N/A); `.<prefijo>-status-badge` y `.<prefijo>-status-dot` con los modificadores semánticos del dominio ([RELLENAR]).
-- Pestañas: `.<prefijo>-tabs` y `.<prefijo>-tab`; la activa (`.is-active`) es un chip, no una raya primario. `role="tablist"` / `role="tabpanel"`.
+- Botones: `.aaroncuattro-btn-primary` (una acción por contexto: Entrar, Guardar, Nuevo; el «+» va dentro, antes del texto), `.aaroncuattro-btn-secondary` (Cancelar, Anterior/Siguiente, Quitar filtros, acciones de fila; «Desactivar» en su variante danger), `.aaroncuattro-btn-danger` (confirmar un borrado) y `.aaroncuattro-btn-icon` (acción sin etiqueta en barras densas).
+- Píldoras y estados: `.aaroncuattro-badge` con `-ok` / `-ko`, `-off` / `-na` (Activo / Inactivo, KO / N/A); `.aaroncuattro-status-badge` y `.aaroncuattro-status-dot` con `--ok` (éxito), `--ko` (peligro), `--aviso`, `--info`, `--off` (inactivo) y `--na`. El texto de la píldora nombra el estado.
+- Pestañas: `.aaroncuattro-tabs` y `.aaroncuattro-tab`; la activa (`.is-active`) es un chip, no una raya primario. `role="tablist"` / `role="tabpanel"`.
 
 ## Qué no hacer
 

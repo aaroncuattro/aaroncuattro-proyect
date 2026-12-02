@@ -1,6 +1,8 @@
 # CI/CD: flujo de trabajo de los agentes
 
-Norma canónica: `[RELLENAR: organización]/github-actions-library` (`docs/agentes/metodologia-despliegue-ci-cd.md`; modo stack en `docs/modo-stack.md`). Este archivo y `14-stack-despliegue.md` solo añaden los datos del proyecto. Si divergen, prevalece la biblioteca: el agente lo dice y Webster propone alinear. Nadie edita la biblioteca.
+Norma canónica: `aaroncuattro/github-actions-library` (`docs/agentes/metodologia-despliegue-ci-cd.md`; modo stack en `docs/modo-stack.md`). Este archivo y `14-stack-despliegue.md` solo añaden los datos del proyecto. Si divergen, prevalece la biblioteca: el agente lo dice y Webster propone alinear.
+
+Excepción aprobada por el usuario: el VPS es Linux sin Docker. Al pasar el asistente de la biblioteca se responde modalidad **Native**, sin stack Docker y sin gateway. La entrada pública es HestiaCP (`14-stack-despliegue.md`). La biblioteca está en `C:\Users\Aaron.Cuattro\Desktop\PROYECTOS\github-actions-library` y no se modifica. Con el remoto de este proyecto se usa git en la terminal, no `gh`.
 
 ## Normas
 
@@ -36,10 +38,10 @@ Norma canónica: `[RELLENAR: organización]/github-actions-library` (`docs/agent
 |---|---|
 | `.github/workflows/*`, `deploy/.scaffold/manifest.json` | No |
 | `deploy/Dockerfile*`, `deploy/compose.yaml`, `deploy/nginx.conf` | No, salvo petición expresa de una persona (el servidor rechaza un `compose.yaml` que no cumpla sus reglas) |
-| `deploy/gateway.conf` (`<proyecto>-gateway`) | Solo Buck, en una rama, con aprobación del usuario y revisión de Wild Bill |
+| `deploy/gateway.conf` (`aaroncuattro-gateway`) | Solo Buck, en una rama, con aprobación del usuario y revisión de Wild Bill |
 | `deploy/deployment.yml` | Solo `test`, `build`, `runtime.version` y `commands`, con aprobación. Nunca `targets`, `environments`, `stack`, `release`, `process`, `docker`, `services` ni `deployment` (`paths_ignore` se cambia con el asistente) |
 
-Si una persona pide tocar `compose.yaml` (modo stack): el servicio se llama como el componente; sin `ports` detrás del gateway; sin claves de primer nivel (`volumes`, `networks`, `secrets`, `include`…) ni volúmenes con nombre salvo en `db`; sin `network_mode`, `volumes_from` ni `depends_on` a otros repos; montajes solo de `/opt/docker/<proyecto>/<componente>/data/`; si la app arranca antes que la BD, reintenta o `restart: unless-stopped`.
+Si una persona pide tocar `compose.yaml` (modo stack): el servicio se llama como el componente; sin `ports` detrás del gateway; sin claves de primer nivel (`volumes`, `networks`, `secrets`, `include`…) ni volúmenes con nombre salvo en `db`; sin `network_mode`, `volumes_from` ni `depends_on` a otros repos; montajes solo de `/opt/docker/aaroncuattro/<componente>/data/`; si la app arranca antes que la BD, reintenta o `restart: unless-stopped`.
 
 ## Cuando falla algo
 
@@ -48,7 +50,7 @@ Si una persona pide tocar `compose.yaml` (modo stack): el servicio se llama como
 | Tests en local | Corrige en la misma rama; no abre el PR hasta que pasen |
 | Tests del PR | Lee **Checks**, corrige y sube |
 | CI de `develop` tras fusionar | Informa a una persona; corrección en rama nueva desde `develop` |
-| Despliegue | **Actions → Despliegue → Desplegar con Docker → «Desplegar en el servidor»**; bajo «La nueva versión no ha arrancado correctamente» están el estado y las 100 últimas líneas. Informa con enlace y causa |
+| Despliegue | En este producto el modo es nativo, no «Desplegar con Docker». El nombre del job se copia de la biblioteca cuando esté adaptada. Informa con enlace y causa; el estado y las últimas líneas están en la ejecución |
 
 | Qué se ve | Causa probable | Quién |
 |---|---|---|
@@ -58,7 +60,7 @@ Si una persona pide tocar `compose.yaml` (modo stack): el servicio se llama como
 | `El entorno "…" no existe` | `deployment.yml` con entorno distinto de `pre`/`pro` | Persona |
 | `Permission denied`, `Host key verification failed`, `debe declarar bind_address`, `restricted` | Secretos, permisos o servidor | Persona de CI/CD o Infra |
 
-Nadie reintenta despliegues ni cambia configuración para que pasen. `deploy-compose <proyecto>/<componente> estado|logs|reiniciar` es de Infra. Rollback: **Actions → Despliegue → Run workflow** con el commit anterior (`deploy-compose … volver` no está disponible: el secreto no queda en el servidor).
+Nadie reintenta despliegues ni cambia configuración para que pasen. `deploy-compose aaroncuattro/<componente> estado|logs|reiniciar` es de Infra. Rollback: **Actions → Despliegue → Run workflow** con el commit anterior (`deploy-compose … volver` no está disponible: el secreto no queda en el servidor).
 
 ## Checklist antes de abrir un PR
 

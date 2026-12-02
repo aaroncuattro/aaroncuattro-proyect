@@ -73,7 +73,7 @@ Norma: siempre la última release; la referencia de versión la escribe el asist
 
 ## Lo que falta: `--pendientes`
 
-Lista, por archivo y línea, los `[RELLENAR]` que quedan en la configuración del proyecto (sin contar plantillas genéricas ni manuales). Son decisiones del proyecto: dominio, identidad visual, roles, IdP, servidores… Lo que no esté decidido se deja en `[RELLENAR]`; los agentes preguntan antes de inventarlo.
+Lista, por archivo y línea, los `[RELLENAR]` que quedan en la configuración del proyecto (sin contar plantillas genéricas ni manuales). Son decisiones del proyecto: dominio, identidad visual, roles, servidores… Lo que no esté decidido se deja en `[RELLENAR]`; los agentes preguntan antes de inventarlo.
 
 ## Comprobar: `--verificar`
 

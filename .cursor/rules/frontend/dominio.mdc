@@ -1,6 +1,6 @@
 ---
 description: "Fichas y componentes visuales del dominio del producto"
-globs: frontend/**/modules/**/ficha-*/**
+globs: frontend/**/modules/**/ficha-*/**, frontend/**/modules/administracion/**, frontend/**/modules/presupuestos/**, frontend/**/pages/landing/**
 alwaysApply: false
 ---
 
@@ -12,12 +12,13 @@ Por defecto se adjunta a las fichas (`modules/**/ficha-*/`). Al completar esta r
 
 ## Fichas
 
-Una entrada por ficha del dominio: entidad, clase raíz (`.<prefijo>-form-<entidad>`), campos de cabecera, pestañas, grids hijos, patrón de alta y edición (`formularios-modales.mdc`) y reglas de negocio visibles.
+Una entrada por ficha del dominio: entidad, clase raíz (`.aaroncuattro-form-<entidad>`), campos de cabecera, pestañas, grids hijos, patrón de alta y edición (`formularios-modales.mdc`) y reglas de negocio visibles.
 
-- **[RELLENAR: entidad]** (`.<prefijo>-form-[RELLENAR]`): [RELLENAR]
+- **Usuario** (`.aaroncuattro-form-usuario`): nombre, apellidos, email, activo y caducidad de la contraseña. Alta y edición en modal. El listado oculta la gestión de otros `admin`.
+- **Presupuesto** (`.aaroncuattro-form-presupuesto`): cabecera (título, cliente, email, fecha, validez, notas) y grid de líneas. Alta en modal ancho; edición en página mientras está en `borrador`.
 
 ## Componentes visuales de dominio
 
-Componentes propios del producto que no están en `ui-base.mdc` (árboles, visores, diagramas, códigos QR, galerías de fotos…), con sus clases, medidas y comportamiento.
+- **Landing** (`.aaroncuattro-landing`): página pública. Header con la marca, anclas a Infraestructura, Desarrollo y Presencia digital, contacto y la acción Entrar. El cuerpo repite esas tres secciones del manual de marca.
 
-- **[RELLENAR: componente]** (`.<prefijo>-[RELLENAR]`): [RELLENAR]
+No hay otro componente de dominio (ni árbol, ni visor, ni galería).

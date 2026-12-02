@@ -1,0 +1,53 @@
+[
+  {
+    "archivo": ".cursor/context/10-entorno.md",
+    "techs": [
+      "react",
+      "vue"
+    ],
+    "texto": "| front React / Vue | `npm test` (Vitest en modo `run`) | Tests (es el `test.command` del despliegue) | <!-- tech:react,vue -->",
+    "bloque": false,
+    "antes": "| front Angular | `ng test --watch=false` | Tests con Vitest (es el `test.command` del despliegue) | <!-- tech:angular -->",
+    "despues": "| back Laravel | `composer install` | Dependencias | <!-- tech:laravel -->"
+  },
+  {
+    "archivo": ".cursor/context/10-entorno.md",
+    "techs": [
+      "nodejs"
+    ],
+    "texto": "| back Node.js | `npm ci` / `npm test` | Dependencias y tests | <!-- tech:nodejs -->",
+    "bloque": false,
+    "antes": "| back Flask / FastAPI | `pytest` | Tests | <!-- tech:flask,fastapi -->",
+    "despues": "Requisitos del equipo para el arranque local: `local-dev/README.md` («Requisitos del equipo»)."
+  },
+  {
+    "archivo": ".cursor/context/11-convenciones.md",
+    "techs": [
+      "nodejs"
+    ],
+    "texto": "- Back Node.js: TypeScript estricto; camelCase en variables y funciones, PascalCase en tipos, archivos en kebab-case; tablas en snake_case; ESLint y Prettier si el repo los trae. <!-- tech:nodejs -->",
+    "bloque": false,
+    "antes": "- Front: variables en camelCase, clases en PascalCase con sufijo (`Component`, `Service`, `Guard`…), archivos y carpetas en kebab-case (`view-x.component.ts`; en React y Vue, componentes en PascalCase `ViewX.tsx` / `ViewX.vue` dentro de carpetas kebab-case `view-x/`, hooks `useX`). Rutas de módulo exportadas en camelCase (`<modulo>Routes`). Prefijo `aaroncuattro` en clases CSS y variables. Las constantes de endpoints se llaman siempre `RUTAS`.",
+    "despues": "- Back Flask y FastAPI: PEP 8; funciones y variables en inglés en snake_case; tablas en snake_case; textos para el usuario en el idioma de `09-identidad.md`. <!-- tech:flask,fastapi -->"
+  },
+  {
+    "archivo": ".cursor/context/11-convenciones.md",
+    "techs": [
+      "nodejs"
+    ],
+    "texto": "- Back Node.js: `npm test` (Vitest o `node:test`) en `test/`; cada ruta con su test según el contrato. <!-- tech:nodejs -->",
+    "bloque": false,
+    "antes": "- Back Laravel: PHPUnit (`php artisan test`) en `tests/Feature` y `tests/Unit`; estilo con `vendor/bin/pint --test`. <!-- tech:laravel -->",
+    "despues": "- Back Flask y FastAPI: pytest (`pytest`) en `tests/` de cada servicio, con el cliente de pruebas de Flask; cada ruta tiene un test que fija su respuesta según el contrato. Docstrings en español en funciones nuevas. <!-- tech:flask,fastapi -->"
+  },
+  {
+    "archivo": ".cursor/rules/backend/csv-import-utf8.mdc",
+    "techs": [
+      "nodejs"
+    ],
+    "texto": "<!-- tech:nodejs -->\n## Variante Node.js\n\n- Una utilidad por servicio (`src/utils/csv-encoding.ts`) con la misma API conceptual; conversión desde Windows-1252 con `TextDecoder('windows-1252')` o `iconv-lite`.\n\n<!-- /tech -->",
+    "bloque": true,
+    "antes": "<!-- /tech -->",
+    "despues": "<!-- tech:flask,fastapi -->"
+  }
+]

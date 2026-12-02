@@ -1,6 +1,6 @@
 ---
 description: "Angular: formularios con Signal Forms y controles propios (implementación de la norma común de formularios)"
-globs: frontend/**/modal-*/**, frontend/**/ficha-*/**, frontend/**/components/*-datepicker/**, frontend/**/*.component.ts
+globs: frontend/aaroncuattro-app-web-client/**/modal-*/**, frontend/aaroncuattro-app-movil-client/**/modal-*/**, frontend/aaroncuattro-app-web-client/**/ficha-*/**, frontend/aaroncuattro-app-movil-client/**/ficha-*/**, frontend/aaroncuattro-app-web-client/**/components/*-datepicker/**, frontend/aaroncuattro-app-movil-client/**/components/*-datepicker/**, frontend/aaroncuattro-app-web-client/**/*.component.ts, frontend/aaroncuattro-app-movil-client/**/*.component.ts
 alwaysApply: false
 ---
 

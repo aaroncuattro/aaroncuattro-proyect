@@ -25,7 +25,7 @@ Orquestador del entorno local del proyecto (Node, sin dependencias). Arranca los
 | `q`+Enter / Ctrl+C / `node local-dev/stop.mjs` | Parar (en ese orden; `stop.mjs` es el último recurso y no tumba `postgres-dev`) |
 
 - `--pre` no se combina con `--backend` ni `--db`. No hay `start:local` en el front ni `scripts/` en la raíz.
-- HTTPS obligatorio (retorno SAML en `https://` y cookies `Secure`): abrir `https://127.0.0.1:<puerto>`, no `localhost`.
+- HTTPS obligatorio (cookies `Secure`): abrir `https://127.0.0.1:<puerto>`, no `localhost`.
 - El orquestador arma el entorno de cada backend local (ver «Entorno de cada backend local») y no imprime valores.
 - Túnel: requiere `SSH_HOST` y `SSH_USER` (y `SSH_PORT` si no es el 22) del proveedor de secretos o del entorno. Cada persona usa su usuario.
 - Una carpeta huérfana bajo `frontend/` o `backend/` (no está en `services.json`) solo se avisa; `config-repos-*` y las de `skipDirs` no cuentan.

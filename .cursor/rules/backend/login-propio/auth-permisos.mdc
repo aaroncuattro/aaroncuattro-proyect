@@ -1,33 +1,33 @@
 ---
 description: "Login propio (Flask, FastAPI, Node.js): login con usuario y contraseña, bloqueo, sesión por cookie, CSRF, empresa activa, roles y permisos"
-globs: backend/**/*.py, backend/**/src/**/*.ts, backend/**/src/**/*.js
+globs: backend/aaroncuattro-microservice-generador-de-presupuestos/**/*.py, backend/aaroncuattro-microservice-generador-de-presupuestos/**/src/**/*.ts, backend/aaroncuattro-microservice-generador-de-presupuestos/**/src/**/*.js
 alwaysApply: false
 ---
 
 # Autenticación y permisos (login propio)
 
-Norma de identidad común a los backends con login propio (sin SAML ni Passport): Flask, FastAPI y Node.js. La implementación de cada tecnología está en su regla `auth-permisos.mdc` (carpeta `backend/<tech>/`). Con Laravel no aplica. Resumen en `.cursor/context/01-stack.md`. Todo cambio aquí pasa por Wild Bill.
+En este proyecto la identidad no sale de aquí: la crea Laravel en `aaroncuattro-service-auth` (contraseña argon2id y token de Passport en cookie). Un microservicio FastAPI no registra usuarios ni abre sesión; solo valida ese token. Los roles de abajo sí son los del producto. No hay SAML. Resumen en `.cursor/context/01-stack.md`. Todo cambio aquí pasa por Wild Bill.
 
 ## Quién hace qué
 
-- `<proyecto>-service-auth`: login, logout, bloqueo, contraseñas, `me`, empresa activa, usuarios, roles y [RELLENAR: registro, grupos, historial de accesos…]. Es el único que crea, cambia o borra sesiones y usuarios.
-- Demás servicios: validan la cookie leyendo `sessions` y `users` (y las pertenencias) de `<proyecto>-auth` como tablas externas de solo lectura (`postgres_fdw`, `login-propio/datos.mdc`), calculan el rol en la empresa activa y aplican su visibilidad. Si la sesión no vale, responden `401` sin tocarla. Nunca llaman por HTTP a `service-auth`.
+- `aaroncuattro-service-auth`: login, logout, bloqueo, contraseñas, `me`, usuarios, roles e historial de accesos. El alta no es pública. La política está en `laravel/auth-permisos.mdc`. Es el único que crea, cambia o borra usuarios y tokens.
+- Demás servicios: validan la cookie de Passport con `PASSPORT_PUBLIC_KEY` y leen `aaroncuattro-auth` en solo lectura (token vigente, rol y empresa). Si el token no vale, responden `401`. Nunca llaman por HTTP a `service-auth`.
 - Todos comprueban el CSRF igual: comparación entre cookie y cabecera, sin secreto de servidor.
 
 ## Login, contraseñas y bloqueo
 
 - `POST /api/login` con `{ username, password }`. Usuario normalizado (recortado y en minúsculas). Error único, sin decir si el usuario existe (con usuario inexistente se verifica contra un hash ficticio).
-- Bloqueo por intentos: [RELLENAR: p. ej. 5 fallos del mismo usuario o 30 de la misma IP en 15 minutos], con el mismo mensaje. Usuario inactivo: no entra, con el mismo mensaje.
-- Hash argon2id. Política de contraseña: [RELLENAR]. Cambiarla exige la actual y cierra las sesiones del usuario.
+- Bloqueo por intentos y política de contraseña: los de `laravel/auth-permisos.mdc` (5 fallos del mismo email en 15 minutos, bloqueo 15 minutos; alta con contraseña generada y cambio obligatorio). Usuario inactivo: no entra, con el mismo mensaje.
+- Hash argon2id. Cambiar la contraseña exige la actual y revoca los tokens de ese usuario.
 - Primer administrador: lo crea el servicio al arrancar con `ADMIN_USER`/`ADMIN_PASSWORD` si no hay usuarios (nunca con `DB_COMPARTIDA=true`).
 - La IP del cliente tiene que ser la real detrás del gateway (confiar en un solo proxy; cómo, en la regla de la tecnología y `06-backend.md`): el bloqueo por IP depende de ello.
-- Historial de accesos (login correcto, fallo, bloqueo y logout, con usuario e IP): [RELLENAR: si existe, retención y quién lo consulta].
-- Registro público: [RELLENAR: no hay, o solicitud que aprueba un administrador].
+- Historial de accesos: existe, 6 meses, consulta en la administración (`laravel/auth-permisos.mdc`).
+- Registro público: no hay. Las cuentas las crean `superuser` y `admin` según la matriz.
 
 ## Sesión y CSRF
 
-- Cookie de sesión `[RELLENAR: <proyecto>_session]`: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` con `SESSION_SECURE=1` (obligatorio en HTTPS: local con `ng serve --ssl` y servidores), caducidad [RELLENAR]. En BD solo el hash SHA-256 del token, con la empresa activa.
-- CSRF de doble envío: cookie `[RELLENAR: <proyecto>_csrf]` (legible por el front) y cabecera `X-CSRF-Token` iguales, comparadas en tiempo constante, en todo `POST`, `PUT`, `PATCH` y `DELETE` de `/api/*` (salvo las rutas con `Bearer` de máquina, si las hay); si no, `403`. La cookie se deja en los `GET` de `/api/*` cuando falta.
+- Cookie del token (`AUTH_COOKIE_NAME`): `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` (local con `ng serve --ssl` y servidores), caducidad 12 horas. El token vive en `oauth_access_tokens`.
+- CSRF: cookie `XSRF-TOKEN` de Laravel y cabecera `X-XSRF-TOKEN` en todo `POST`, `PUT`, `PATCH` y `DELETE`. No hay claves de API de máquina.
 - Sin CORS: front y API comparten origen en todos los entornos.
 - Al arrancar por primera vez el proceso, `service-auth` puede invalidar las sesiones; nunca con `DB_COMPARTIDA=true`.
 
@@ -35,10 +35,10 @@ Norma de identidad común a los backends con login propio (sin SAML ni Passport)
 
 | Rol | Ámbito | Qué es |
 |---|---|---|
-| [RELLENAR: p. ej. `superuser`] | Global | [RELLENAR] |
-| [RELLENAR: p. ej. `admin`] | Por empresa | [RELLENAR] |
-| [RELLENAR: p. ej. `user`] | Por empresa | [RELLENAR] |
+| `superuser` | Global | Superusuario. Solo Aarón. Ve y opera en todas las empresas |
+| `admin` | Una empresa | Administrador de un cliente. Solo los datos de su empresa |
+| `user` | Una empresa | Usuario de un cliente. Solo los datos de su empresa |
 
-- Multiempresa: [RELLENAR: un usuario en varias empresas con empresa activa por sesión, o una sola empresa]. Sin empresa activa no ve datos de empresa.
-- Tabla de permisos por acción y rol: [RELLENAR]. El backend comprueba el rol en cada ruta; el front solo oculta. Los `GET` pueden devolver flags (`can_edit`, `can_delete`) para que el front no recalcule ACL.
-- Claves de API para máquinas (si las hay): `Bearer <prefijo>_…`; se guarda el hash, nunca la clave en claro; no piden CSRF ni sesión. [RELLENAR, o «no hay»]
+- Cada cliente es una empresa. Una cuenta `admin` o `user` pertenece a una sola empresa; no hay empresa activa que cambiar. `superuser` no queda limitado a una empresa. Sin empresa, `admin` y `user` no ven datos.
+- Tabla de permisos por acción y rol: la de `laravel/auth-permisos.mdc`. El backend comprueba el rol en cada ruta; el front solo oculta.
+- Claves de API para máquinas: no hay.

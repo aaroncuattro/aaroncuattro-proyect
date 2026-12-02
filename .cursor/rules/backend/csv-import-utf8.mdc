@@ -24,13 +24,6 @@ Norma común a todas las tecnologías de backend: quitar el BOM, detectar Window
 
 <!-- /tech -->
 
-<!-- tech:nodejs -->
-## Variante Node.js
-
-- Una utilidad por servicio (`src/utils/csv-encoding.ts`) con la misma API conceptual; conversión desde Windows-1252 con `TextDecoder('windows-1252')` o `iconv-lite`.
-
-<!-- /tech -->
-
 <!-- tech:flask,fastapi -->
 ## Variante Flask y FastAPI
 
@@ -46,4 +39,4 @@ Un CSV exportado de Excel en español suele venir en Windows-1252. Sin conversi�
 
 ## Referencia
 
-Implementación: `backend/[RELLENAR: repo]/app/Support/CsvEncoding.php` (Laravel) o `backend/[RELLENAR: repo]/csv_encoding.py` (Flask). Si el proyecto aún no la tiene, se crea en el primer importador con la API de arriba. La usan: [RELLENAR: importadores del proyecto].
+Implementación: cuando exista el primer importador, `backend/aaroncuattro-service-auth/app/Support/CsvEncoding.php` si es Laravel, o el `csv_encoding.py` del microservicio si es FastAPI. Hoy no hay importadores.

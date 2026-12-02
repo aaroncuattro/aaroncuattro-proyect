@@ -1,6 +1,6 @@
 ---
-description: "Angular: RUTAS por módulo, prefijos de microservicio, proxy.conf.js, sesión (Laravel SAML o login propio con CSRF), interceptores y llamadas HTTP"
-globs: frontend/**/*.endpoints.ts, frontend/**/endpoints.ts, frontend/**/*.service.ts, frontend/**/*interceptor*.ts, frontend/**/app.config.ts, frontend/**/proxy.conf.*, frontend/**/angular.json, frontend/**/environments/**, frontend/**/pages/login/**, frontend/**/pages/auth-callback/**
+description: "Angular: RUTAS por módulo, prefijos de microservicio, proxy.conf.js, sesión con usuario y contraseña, interceptores y llamadas HTTP"
+globs: frontend/aaroncuattro-app-web-client/**/*.endpoints.ts, frontend/aaroncuattro-app-movil-client/**/*.endpoints.ts, frontend/aaroncuattro-app-web-client/**/endpoints.ts, frontend/aaroncuattro-app-movil-client/**/endpoints.ts, frontend/aaroncuattro-app-web-client/**/*.service.ts, frontend/aaroncuattro-app-movil-client/**/*.service.ts, frontend/aaroncuattro-app-web-client/**/*interceptor*.ts, frontend/aaroncuattro-app-movil-client/**/*interceptor*.ts, frontend/aaroncuattro-app-web-client/**/app.config.ts, frontend/aaroncuattro-app-movil-client/**/app.config.ts, frontend/aaroncuattro-app-web-client/**/proxy.conf.*, frontend/aaroncuattro-app-movil-client/**/proxy.conf.*, frontend/aaroncuattro-app-web-client/**/angular.json, frontend/aaroncuattro-app-movil-client/**/angular.json, frontend/aaroncuattro-app-web-client/**/environments/**, frontend/aaroncuattro-app-movil-client/**/environments/**, frontend/aaroncuattro-app-web-client/**/pages/login/**, frontend/aaroncuattro-app-movil-client/**/pages/login/**, frontend/aaroncuattro-app-web-client/**/pages/auth-callback/**, frontend/aaroncuattro-app-movil-client/**/pages/auth-callback/**
 alwaysApply: false
 ---
 
@@ -10,9 +10,9 @@ Contratos vigentes en `.cursor/context/08-contratos.md`.
 
 ## Llamadas al backend
 
-- Rutas: `RUTAS` general en `src/app/resources/endpoints.ts` (sesión SAML, usuario y menú) y `RUTAS` por módulo en `modules/<modulo>/resources/<modulo>.endpoints.ts`. Los servicios importan el `RUTAS` que corresponde. Nada de URLs literales en componentes ni servicios.
-- Prefijos por microservicio: `/service-auth` hacia `service-auth` y `/service-<servicio>` hacia cada servicio de dominio ([RELLENAR: prefijos del proyecto], registrados en `08-contratos.md`). El proxy los reescribe a `/api` (por ejemplo `/service-<servicio>/<recurso>` → `/api/<recurso>`). Las URLs son siempre relativas al origen del front (`environment.endpoint` vacío): en servidores el proxy inverso usa los mismos prefijos.
-- `provideHttpClient(withFetch(), withInterceptors([credentialsInterceptor, errorInterceptor]))`. `credentialsInterceptor` añade `withCredentials: true`, porque la sesión es la cookie de Passport. El front no maneja tokens ni los guarda en `localStorage`. `errorInterceptor` muestra el toast (se omite con la cabecera `X-Skip-Error-Snackbar`) y, ante un 401, lleva a `/login`.
+- Rutas: `RUTAS` general en `src/app/resources/endpoints.ts` (login, usuario y menú) y `RUTAS` por módulo en `modules/<modulo>/resources/<modulo>.endpoints.ts`. Los servicios importan el `RUTAS` que corresponde. Nada de URLs literales en componentes ni servicios.
+- Prefijos: `/service-auth` hacia `service-auth` y `/microservice-generador-de-presupuestos` hacia el generador (`08-contratos.md`). El proxy los reescribe a `/api`. Las URLs son siempre relativas al origen del front (`environment.endpoint` vacío): en el servidor, el proxy inverso de Hestia usa los mismos prefijos.
+- `provideHttpClient(withFetch(), withInterceptors([credentialsInterceptor, errorInterceptor]))`. `credentialsInterceptor` añade `withCredentials: true`, porque la sesión es una cookie. El front no maneja tokens ni los guarda en `localStorage`. `errorInterceptor` muestra el toast (se omite con la cabecera `X-Skip-Error-Snackbar`) y, ante un 401, lleva a `/login`.
 - Lecturas reactivas con `httpResource` / `rxResource`; mutaciones con `firstValueFrom`. Mensajes de error con `readApiErrorMessage`.
 - El contrato que manda es el del backend (`08-contratos.md`).
 
@@ -56,16 +56,16 @@ module.exports = Object.fromEntries(
 
 - Todo repo de front del workspace lleva este archivo y `angular.json` apuntando a él. Si un repo nuevo no lo trae o lee otra variable, Buck lo crea o adapta en el alta del repo, lo da de alta en `local-dev/services.json` y pide al Capitán los datos que falten (`local-dev/README.md`, «Alta de un servicio»).
 - Un backend nuevo no cambia este archivo: Buck lo registra en `local-dev/services.json`. No hay `start:local` en el repo front.
-- `ng serve` corre en HTTPS (`--ssl --host 127.0.0.1 --port <puerto>`, que pasa el orquestador). Sin HTTPS no funcionan ni el retorno SAML ni la cookie `Secure`.
+- `ng serve` corre en HTTPS (`--ssl --host 127.0.0.1 --port <puerto>`, que pasa el orquestador). Sin HTTPS no funciona la cookie `Secure`.
 
 <!-- tech:laravel -->
-## Sesión: variante Laravel (SAML)
+## Sesión: variante Laravel
 
-Flujo completo en `.cursor/rules/backend/laravel/auth-permisos.mdc`. En el front:
+Flujo en `.cursor/rules/backend/laravel/auth-permisos.mdc`. No hay SAML ni callback de canje. La cookie es el token de Passport; el front no la lee. En el front:
 
-- `/login`: el botón de acceso hace una navegación completa (`window.location.assign`, no `HttpClient`) a `RUTAS.auth.samlLogin` con `?return=` y `encodeURIComponent(location.origin + '/auth/callback')`. Antes, `LoginGuard` guarda en `sessionStorage` (`<prefijo>-return`) la ruta que se quería abrir.
-- `/auth/callback` (ruta pública, fuera del shell): lee `code`, hace `POST` a `RUTAS.auth.canje`, carga el usuario en `AuthService` y navega a `<prefijo>-return` (o a `/main`). Si llega `error=acceso_denegado` (usuario no dado de alta o inactivo), falta el código o el canje falla, vuelve a `/login` con el aviso correspondiente.
-- `RUTAS` general: `samlLogin` (`/service-auth/saml/login`), `canje` (`/service-auth/auth/canje`), `me` (`/service-auth/auth/me`), `logout` (`/service-auth/auth/logout`), `menuLateral` (`/service-auth/menu/lateral`). El menú siempre lo sirve `service-auth`.
+- `/login` (pública, fuera del shell): formulario de usuario y contraseña. `POST` a `RUTAS.auth.login` con credenciales. Si responde bien y `forzar_cambio_contrasena` viene activo, navega al cambio de contraseña; si no, a la ruta guardada (o a `/main`).
+- `RUTAS` general: `login` (`/service-auth/auth/login`), `me` (`/service-auth/auth/me`), `logout` (`/service-auth/auth/logout`), `cambiarContrasena` (`/service-auth/auth/cambiar-contrasena`), `usuarios` (`/service-auth/auth/usuarios`), `menuLateral` (`/service-auth/menu/lateral`). El menú lo sirve `service-auth`.
+- CSRF de Laravel: `withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' })`. Cada usuario `admin` o `user` pertenece a una sola empresa; no hay pantalla de empresa activa.
 
 <!-- /tech -->
 
@@ -74,9 +74,7 @@ Flujo completo en `.cursor/rules/backend/laravel/auth-permisos.mdc`. En el front
 
 Flujo completo en `.cursor/rules/backend/login-propio/auth-permisos.mdc`. En el front:
 
-- `provideHttpClient(withFetch(), withXsrfConfiguration({ cookieName: '[RELLENAR: <proyecto>_csrf]', headerName: 'X-CSRF-Token' }), withInterceptors([credentialsInterceptor, errorInterceptor]))`. Con URLs relativas, Angular añade la cabecera CSRF a toda mutación; la cookie la deja el backend en cualquier `GET` de `/api/*` (el front hace `GET` de `me` al arrancar, antes del primer `POST`). `errorInterceptor` no redirige ante el 401 de los `POST` de login o registro.
-- `/login` (pública, fuera del shell): formulario de usuario y contraseña con Signal Forms; `POST` a `RUTAS.auth.login`; si responde bien, carga el usuario en `AuthService` y navega a `<prefijo>-return` (o a `/main`). El error se muestra tal cual llega.
-- Empresa activa (si el proyecto es multiempresa): si `me` lo pide, un guard lleva a la selección de empresa; al cambiarla se recargan menú y datos. [RELLENAR, o «una sola empresa»]
-- Sobre de respuesta `{ code, mensaje, data? }`: los servicios devuelven `data` tipado con una función común (`desenvolver<T>()` en `resources/`) y `readApiErrorMessage` lee `mensaje`. Los ids viajan por query, como los pide el backend.
-- `RUTAS` general: `login`, `logout`, `me` y [RELLENAR: `empresaActiva`, `registro`…] bajo `/service-auth/…`. El menú no se pide al backend: es fijo por rol (`backend/login-propio/menu.mdc`).
+- La sesión de este producto es la de la sección Laravel, cookie `XSRF-TOKEN` y cabecera `X-XSRF-TOKEN`. No hay empresa activa que elegir: cada `admin` o `user` pertenece a una sola empresa.
+- El generador de presupuestos responde `{ code, mensaje, data }`. `desenvolver<T>()` lee `data` y `readApiErrorMessage` lee `mensaje`.
+- `RUTAS` de auth son las de la sección Laravel. El menú lo sirve `service-auth`.
 <!-- /tech -->

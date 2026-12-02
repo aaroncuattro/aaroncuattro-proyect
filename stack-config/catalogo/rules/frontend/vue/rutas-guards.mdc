@@ -11,7 +11,7 @@ Regla de la tecnología **Vue**. Rutas en 3 niveles y guards, norma común de la
 ## Rutas
 
 Vue Router [RELLENAR versión] con `createRouter` + `createWebHistory`, en tres niveles:
-1. `router/index.ts`: rutas públicas (`login` y, en el patrón Laravel, `auth/callback`; [RELLENAR: páginas públicas]) y `main` con el layout del shell, `meta: { requiresAuth: true }` y `children: modulesRoutes`.
+1. `router/index.ts`: rutas públicas (`login` y la web de presentación de aaroncuattro) y `main` con el layout del shell, `meta: { requiresAuth: true }` y `children: modulesRoutes`. No hay `auth/callback`.
 2. `modules/modules.routes.ts`: spread de las rutas de todos los módulos.
 3. `modules/<modulo>/<modulo>.routes.ts`: export camelCase (`<modulo>Routes`) con path prefijado (`<modulo>/<slug>`), de modo que la URL queda `/main/<modulo>/…`. Modales de alta y edición como rutas hijas (`nuevo`, `:id/editar`).
 

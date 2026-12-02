@@ -17,9 +17,10 @@ Regla común a los backends con login propio (Flask, FastAPI, Node.js). Con Lara
 
 | Sección | Entrada | Ruta | Roles |
 |---|---|---|---|
-| [RELLENAR] | [RELLENAR] | `/main/<modulo>/<slug>` | [RELLENAR] |
+| Administración | Gestión de usuarios | `/main/administracion/usuarios` | `superuser`; `admin` solo sobre `user` de su empresa |
+| Generador de presupuestos | Presupuestos | `/main/presupuestos` | `superuser`, `admin` y `user` con acceso a la opción |
 
 ## Normas
 
 - Una pantalla nueva añade su entrada a `menuClass.ts` con sus roles en el mismo trabajo y su guard en la ruta.
-- Pasar a un menú administrado es un cambio de esta regla que aprueba el usuario.
+- El menú de este producto lo administra `service-auth` (`laravel/menu.mdc`). Esta tabla es el contenido inicial. `menuClass.ts` solo lo refleja.

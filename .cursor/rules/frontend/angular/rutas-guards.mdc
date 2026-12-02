@@ -1,6 +1,6 @@
 ---
 description: "Rutas en 3 niveles sin loadChildren, LoginGuard, guards de permiso y rutas del menú"
-globs: frontend/**/*.routes.ts, frontend/**/guards/**, frontend/**/resources/menuClass.ts, frontend/**/pages/login/login.guard.ts
+globs: frontend/aaroncuattro-app-web-client/**/*.routes.ts, frontend/aaroncuattro-app-movil-client/**/*.routes.ts, frontend/aaroncuattro-app-web-client/**/guards/**, frontend/aaroncuattro-app-movil-client/**/guards/**, frontend/aaroncuattro-app-web-client/**/resources/menuClass.ts, frontend/aaroncuattro-app-movil-client/**/resources/menuClass.ts, frontend/aaroncuattro-app-web-client/**/pages/login/login.guard.ts, frontend/aaroncuattro-app-movil-client/**/pages/login/login.guard.ts
 alwaysApply: false
 ---
 
@@ -11,10 +11,10 @@ Detalle de estructura de rutas también en la guía del repo front.
 ## Rutas
 
 Tres niveles, sin `loadChildren`:
-1. `app.routes.ts`: rutas públicas (`login`, `auth/callback` y [RELLENAR: páginas públicas del producto, si las hay]) y `main` con `canActivate: [LoginGuard]` y `children: modulesRoutes`.
+1. `app.routes.ts`: rutas públicas (`login` y la web de presentación de aaroncuattro) y `main` con `canActivate: [LoginGuard]` y `children: modulesRoutes`. No hay `auth/callback`.
 2. `modules/modules.routes.ts`: spread de las rutas de todos los módulos (`modulesRoutes`).
 3. `modules/<modulo>/<modulo>.routes.ts`: export camelCase (`<modulo>Routes`) con path prefijado (`<modulo>/<slug>`), de modo que la URL queda `/main/<modulo>/…`.
 
 Las rutas de módulo llevan `canActivate: [LoginGuard, …]`, con los guards de permiso detrás. La ruta Angular coincide con `opciones_menu.ruta`.
 
-`LoginGuard` consulta `AuthService` (que carga `me` una vez). Sin sesión, guarda la URL pedida en `sessionStorage` (`<prefijo>-return`) y lleva a `/login`. Flujo de sesión en `angular/http-endpoints.mdc`.
+`LoginGuard` consulta `AuthService` (que carga `me` una vez). Sin sesión, guarda la URL pedida en `sessionStorage` (`aaroncuattro-return`) y lleva a `/login`. Flujo de sesión en `angular/http-endpoints.mdc`.

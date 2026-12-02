@@ -15,7 +15,7 @@ Estructura de `src/`: `main.ts` (plugins), `router/` (rutas en 3 niveles y guard
 - Endpoints: `RUTAS` general en `src/api/endpoints.ts` y por módulo en `modules/<modulo>/api/<modulo>.endpoints.ts`; un único cliente HTTP con `credentials: 'include'`.
 - SFC con `<script setup lang="ts">`; derivados con `computed`; datos del servidor con TanStack Query o composables; `watch` solo para APIs externas, comentado.
 - Formularios con VeeValidate + Zod; alta y edición como rutas hijas que pintan el modal; Guardar cierra.
-- Autenticación SAML: `/login` navega a `/service-auth/saml/login` y `/auth/callback` canjea el código; menú servido por `service-auth`. <!-- tech:laravel -->
+- Autenticación: formulario de usuario y contraseña en `/login` contra `service-auth`; sesión en cookie. No hay SAML. Menú servido por `service-auth`. <!-- tech:laravel -->
 - Autenticación con login propio: formulario de usuario y contraseña, cabecera CSRF en mutaciones; menú fijo por rol en `src/router/menu.ts`. <!-- tech:login-propio -->
 - Variables `VITE_*`: solo valores públicos y no secretos; nada de URLs de API (van relativas).
 

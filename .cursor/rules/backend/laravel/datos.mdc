@@ -1,6 +1,6 @@
 ---
 description: "Variante Laravel: Esquema y modelo de dominio: migraciones, bloqueo de la BD compartida, tablas, relaciones y reglas del modelo"
-globs: backend/**/database/**, backend/**/app/Models/**, backend/**/app/Providers/AppServiceProvider.php, backend/**/config/database.php, backend/**/.env.example, backend/**/phpunit.xml
+globs: backend/aaroncuattro-service-auth/**/database/**, backend/aaroncuattro-service-auth/**/app/Models/**, backend/aaroncuattro-service-auth/**/app/Providers/AppServiceProvider.php, backend/aaroncuattro-service-auth/**/config/database.php, backend/aaroncuattro-service-auth/**/.env.example, backend/aaroncuattro-service-auth/**/phpunit.xml
 alwaysApply: false
 ---
 
@@ -25,22 +25,17 @@ Instancia, bases de datos, datos personales y copias en `.cursor/context/07-dato
 Un backend del disco (`node local-dev/start.mjs --backend=<id>` sin `--db`) usa por el túnel la BD de PRE, la misma que usan los servicios desplegados en PRE (`local-dev/README.md`). Una migración o un seeder lanzado desde un equipo cambiaría el esquema o los datos de todos.
 
 - El orquestador fuerza `DB_COMPARTIDA=true` con el túnel (con `--db` la quita). Arrancado a mano contra el túnel, el `.env` del backend lleva `DB_COMPARTIDA=true`.
-- Cada backend implementa el bloqueo desde su creación, en `AppServiceProvider::boot()`: si `config('database.compartida')` (`env('DB_COMPARTIDA', false)` en `config/database.php`) es `true`, llama a `DB::prohibitDestructiveCommands()` y registra un listener de `Illuminate\Console\Events\CommandStarting` que aborta, con un mensaje que explica el motivo, `migrate`, `migrate:*`, `db:seed`, `db:wipe` y `schema:dump`, y en `service-auth` también `saml2:create-tenant`, `saml2:update-tenant`, `saml2:delete-tenant` y `saml2:restore-tenant`. Sin excepción por `--force` ni por entorno.
+- Cada backend implementa el bloqueo desde su creación, en `AppServiceProvider::boot()`: si `config('database.compartida')` (`env('DB_COMPARTIDA', false)` en `config/database.php`) es `true`, llama a `DB::prohibitDestructiveCommands()` y registra un listener de `Illuminate\Console\Events\CommandStarting` que aborta, con un mensaje que explica el motivo, `migrate`, `migrate:*`, `db:seed`, `db:wipe` y `schema:dump`. Sin excepción por `--force` ni por entorno. No existen comandos de SAML.
 - Las migraciones y seeders de PRE y PRO solo los aplica el despliegue. Para probar una migración en local se usa el fixture `postgres-dev` (`--db`) u otra BD desechable con `DB_COMPARTIDA=false`.
-- Los tests nunca usan la BD del túnel ni una de despliegue: la conexión de tests la aporta el entorno de ejecución (PostgreSQL efímera en CI) y `phpunit.xml` la lee de variables de entorno (`11-convenciones.md`). `backend/<proyecto>-db/fixtures/postgres-dev/` es contrato de CI: no es la BD del día a día ni el `db` del servidor.
+- Los tests nunca usan la BD del túnel ni una de despliegue: la conexión de tests la aporta el entorno de ejecución (PostgreSQL efímera en CI) y `phpunit.xml` la lee de variables de entorno (`11-convenciones.md`). `backend/aaroncuattro-db/fixtures/postgres-dev/` es contrato de CI: no es la BD del día a día ni el `db` del servidor.
 - Un test de cada backend comprueba que, con `DB_COMPARTIDA=true`, `migrate` se aborta.
 
-## Modelo de dominio (`<proyecto>-[RELLENAR]`)
+## Modelo de dominio
 
-Fuente de verdad: las migraciones. Cuando un cambio de esquema altera este resumen, Lipton propone su actualización al Capitán en el mismo trabajo; se aplica con aprobación del usuario (`workspace.mdc`). Una tabla por BD de dominio si hay varias.
+Laravel no tiene base de dominio en este producto. `aaroncuattro-auth` está en `laravel/auth-permisos.mdc`. El generador de presupuestos es FastAPI: su esquema es `db/schema.sql` (`fastapi/datos.mdc` y `08-contratos.md`).
 
-| Bloque | Tablas | Relaciones clave (acción en FK) |
-|---|---|---|
-| [RELLENAR] | [RELLENAR] | [RELLENAR] |
-
-Reglas del modelo:
-- Sin tablas de menú, usuarios ni permisos en las BD de dominio: viven en `<proyecto>-auth` (regla `laravel/auth-permisos.mdc`).
-- [RELLENAR: prefijos de tablas y excepciones]
-- [RELLENAR: timestamps y soft delete en catálogos]
-- [RELLENAR: estados, ENUM de aplicación y catálogos]
-- [RELLENAR: triggers, CHECK y únicos de negocio]
+Reglas que siguen valiendo si más adelante hubiera un dominio Laravel:
+- Sin tablas de menú, usuarios ni permisos en las BD de dominio: viven en `aaroncuattro-auth`.
+- Sin prefijo de tablas.
+- Catálogos con `timestamps` y `activo`; no hay soft delete.
+- Los estados de presupuesto no viven aquí.

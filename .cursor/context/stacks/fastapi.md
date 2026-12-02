@@ -4,11 +4,11 @@ Lo específico de un repo de backend FastAPI. Lo leen los agentes y lo usa `node
 
 ## Stack
 
-Python [RELLENAR versión], FastAPI, Pydantic v2, uvicorn, psycopg 3 [RELLENAR: o SQLAlchemy 2], pytest + httpx. Gestor: [RELLENAR: pip | uv | poetry] (el del asistente).
+Python 3.12, FastAPI, Pydantic v2, uvicorn, psycopg 3 con `psycopg_pool`, pytest + httpx. Sin SQLAlchemy. Gestor: pip (el del asistente).
 
 ## Stack (identidad)
 
-Python [RELLENAR versión], FastAPI, Pydantic v2, uvicorn, psycopg 3, argon2-cffi, pytest + httpx.
+No aplica: en este producto la identidad es Laravel. Un microservicio FastAPI no hashea contraseñas ni abre sesión.
 
 ## Estructura
 
@@ -20,7 +20,7 @@ Python [RELLENAR versión], FastAPI, Pydantic v2, uvicorn, psycopg 3, argon2-cff
 | `app/services/` | Lógica de negocio (sin FastAPI dentro) |
 | `app/db.py` | Pool de conexiones y transacción por petición |
 | `app/security.py` | Dependencias de sesión, CSRF y roles |
-| `db/schema.sql` o `alembic/` | Esquema del servicio ([RELLENAR: el elegido]) |
+| `db/schema.sql` | Esquema del servicio. Fuente de verdad. Sin Alembic |
 | `tests/` | pytest + `TestClient` |
 | `.env.example` | En la raíz: todas las variables del servicio, sin valores secretos |
 
@@ -32,12 +32,12 @@ Igual que un servicio FastAPI, más `app/identidad.py` (contraseñas argon2id, p
 
 - Normas de API, identidad y datos: `backend/login-propio/`; implementación FastAPI en `backend/fastapi/` (Pydantic con `extra="forbid"`, dependencias de sesión y CSRF en el router, sobre `{ code, mensaje, data }` en un único punto).
 - Manejadores `async def` solo si todo lo que llaman es asíncrono.
-- Variables: `POSTGRES_*`, `SESSION_SECURE`, `PORT` (solo local), `TZ`, `DB_COMPARTIDA`, [RELLENAR: propias].
+- Variables: `POSTGRES_*`, `PORT` (solo local), `TZ`, `DB_COMPARTIDA`, `PASSPORT_PUBLIC_KEY`, `AUTH_COOKIE_NAME`, conexión de solo lectura a `aaroncuattro-auth` y `SECRETOS_CIFRADO_CLAVE`.
 
 ## Normas (identidad)
 
-- Rutas de sesión y cuenta: `/api/login`, `/api/logout`, `/api/me`, [RELLENAR], `/api/health`; un router público aparte para login y salud.
-- Único servicio que crea, cambia o borra sesiones y usuarios (`backend/login-propio/auth-permisos.mdc`); dueño de `<proyecto>-auth`.
+- En este producto un microservicio FastAPI no tiene login. La ruta pública es `/api/health`. La identidad está en `stacks/laravel.md`.
+- Único servicio que crea, cambia o borra sesiones y usuarios (`backend/login-propio/auth-permisos.mdc`); dueño de `aaroncuattro-auth`.
 - Variables: además `ADMIN_USER`, `ADMIN_PASSWORD`. Todo cambio en login, sesión, CSRF o roles pasa por Wild Bill.
 
 ## Nunca
@@ -61,11 +61,11 @@ Detalle de la tecnología para los agentes que trabajan en el proyecto (no se us
 
 ### Stack y autenticación
 
-Python [RELLENAR versión], FastAPI, Pydantic v2, uvicorn, psycopg 3 [RELLENAR: o SQLAlchemy 2], pytest + httpx. Identidad, datos y sobre: los comunes de login propio (`backend/login-propio/`); implementación en `backend/fastapi/`. Dependencias fijadas en `requirements.txt` o `pyproject.toml` con lock.
+Python 3.12, FastAPI, Pydantic v2, uvicorn, psycopg 3 con `psycopg_pool`, pytest + httpx. En este producto un servicio FastAPI es un microservicio: no crea usuarios ni emite tokens. Valida el token de Passport (`PASSPORT_PUBLIC_KEY` y lectura de `aaroncuattro-auth`) y aplica la empresa y el rol. Dependencias fijadas en `requirements.txt` o `pyproject.toml` con lock.
 
 ### Principios, índice de reglas e integraciones
 
-- Normas comunes de login propio (`login-propio/`: sobre, ids, sesión y CSRF, `postgres_fdw`, `DB_COMPARTIDA`); implementación con routers bajo `/api`, Pydantic v2 y dependencias de FastAPI.
+- La identidad está en Laravel (`01-stack.md`). Aquí solo el dominio del microservicio, bajo `/api`, con Pydantic v2. El sobre de respuesta es el de FastAPI (`{ code, mensaje, data }`). `DB_COMPARTIDA` se respeta igual.
 
 | Tema | Regla (`.cursor/rules/backend/`) | Se adjunta al tocar |
 |---|---|---|
