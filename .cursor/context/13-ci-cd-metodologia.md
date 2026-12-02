@@ -2,7 +2,7 @@
 
 Norma canónica: `aaroncuattro/github-actions-library` (`docs/agentes/metodologia-despliegue-ci-cd.md`; modo stack en `docs/modo-stack.md`). Este archivo y `14-stack-despliegue.md` solo añaden los datos del proyecto. Si divergen, prevalece la biblioteca: el agente lo dice y Webster propone alinear.
 
-Excepción aprobada por el usuario: el VPS es Linux sin Docker, así que este producto despliega en modo nativo y sin gateway. La entrada pública es HestiaCP (`14-stack-despliegue.md`). Nadie edita la biblioteca hasta que el usuario deje el repo accesible y pida el cambio. Hasta que esa adaptación esté publicada, no se lanza el asistente: la release actual despliega con Docker y publica el gateway.
+Excepción aprobada por el usuario: el VPS es Linux sin Docker. Al pasar el asistente de la biblioteca se responde modalidad **Native**, sin stack Docker y sin gateway. La entrada pública es HestiaCP (`14-stack-despliegue.md`). La biblioteca está en `C:\Users\Aaron.Cuattro\Desktop\PROYECTOS\github-actions-library` y no se modifica. Con el remoto de este proyecto se usa git en la terminal, no `gh`.
 
 ## Normas
 

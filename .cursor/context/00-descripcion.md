@@ -4,7 +4,9 @@
 
 **aaroncuattro** es la marca personal de Aarón Fernández Moreno (Magán, Toledo). No es una agencia, ni una consultora, ni un equipo: una sola persona que actúa como departamento tecnológico externo de sus clientes. Eslogan: *Tu aliado tecnológico*. Web pública: `aaroncuattro.com`. Contacto: `aaron@aaroncuattro.com`, `+34 617 90 48 51`.
 
-La primera entrega es la página principal del dominio. La misma aplicación añadirá después un acceso con usuario y contraseña hasheada (argon2id) para que cada cliente use los microservicios que contrate, empezando por el generador de presupuestos. No hay SAML ni proveedor de identidad externo: las cuentas las gestiona la propia aplicación.
+La primera entrega es la landing pública de `aaroncuattro.com`, en `aaroncuattro-app-web-client`. Se pule esa página antes de tocar identidad, base de datos o microservicios. El header puede reservar la acción Entrar; el login no se construye hasta que la landing esté cerrada. Después vendrán `aaroncuattro-service-auth`, su base y el resto. De momento Aarón crea solo ese front y el back de auth. El móvil y el generador de presupuestos esperan.
+
+La misma aplicación añadirá después un acceso con usuario y contraseña hasheada (argon2id) para que cada cliente use los microservicios que contrate, empezando por el generador de presupuestos. No hay SAML ni proveedor de identidad externo: las cuentas las gestiona la propia aplicación.
 
 La web es Angular. El móvil será Ionic sobre Angular. Cada cliente es una empresa. Roles: `superuser` (Superusuario, solo Aarón, ve todas las empresas), `admin` (administrador de una empresa) y `user` (usuario de esa empresa). Una cuenta de administrador o de usuario pertenece a una sola empresa.
 

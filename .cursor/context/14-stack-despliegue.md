@@ -26,7 +26,7 @@ Cada repo despliega solo su parte, en el orden de abajo. El despliegue no aplica
 - Las carpetas de despliegue las crea el primer despliegue de cada repo. `db` y `gateway` no son nombres de aplicación.
 - En el servidor los procesos escuchan en `127.0.0.1`. Laravel con el PHP de Hestia, FastAPI con uvicorn, la web como estáticos. `DB_HOST=127.0.0.1` y `DB_PORT=5432`. El hostname `db` no existe.
 - Cadena pública: HTTPS `aaroncuattro.com:443` lo termina HestiaCP. Hestia hace de proxy inverso y oculta el puerto. No hay HAProxy ni gateway.
-- La release actual de la biblioteca está pensada para Docker y publica un gateway. El usuario va a adaptarla al modo nativo y sin gateway. Hasta esa versión, no se lanza el asistente: crearía contenedores en un servidor que no los tiene.
+- Al pasar el asistente se responde modalidad Native, sin stack Docker y sin gateway. La biblioteca no se edita. Hestia hace de proxy inverso hacia los procesos del host.
 - Orden (un despliegue por repo, verde antes del siguiente): SQL de `aaroncuattro-db` sobre el PostgreSQL del host → `service-auth` → microservicio de presupuestos → front. El gateway no se despliega.
 
 ## Mapa de rutas (gateway)
