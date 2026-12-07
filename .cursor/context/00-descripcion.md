@@ -4,7 +4,7 @@
 
 **aaroncuattro** es la marca personal de Aarón Fernández Moreno (Magán, Toledo). No es una agencia, ni una consultora, ni un equipo: una sola persona que actúa como departamento tecnológico externo de sus clientes. Eslogan: *Tu aliado tecnológico*. Web pública: `aaroncuattro.com`. Contacto: `aaron@aaroncuattro.com`, `+34 617 90 48 51`.
 
-La primera entrega es la landing pública de `aaroncuattro.com`, en `aaroncuattro-app-web-client`. Se pule esa página antes de tocar identidad, base de datos o microservicios. El header puede reservar la acción Entrar; el login no se construye hasta que la landing esté cerrada. Después vendrán `aaroncuattro-service-auth`, su base y el resto. De momento Aarón crea solo ese front y el back de auth. El móvil y el generador de presupuestos esperan.
+La primera entrega es la landing pública de `aaroncuattro.com`, en `aaroncuattro-app-web-client`. Se pule esa página antes de tocar identidad, base de datos o microservicios. El header puede reservar la acción Entrar; el login no se construye hasta que la landing esté cerrada. Después vendrán `aaroncuattro-service-auth`, su base y el resto. Los repos `aaroncuattro-app-web-client`, `aaroncuattro-service-auth` y `aaroncuattro-microservice-generador-de-presupuestos` ya existen, con `main` y `develop`, y están clonados. El móvil no se ha creado. El desarrollo del auth y del generador espera a que la landing esté cerrada.
 
 La misma aplicación añadirá después un acceso con usuario y contraseña hasheada (argon2id) para que cada cliente use los microservicios que contrate, empezando por el generador de presupuestos. No hay SAML ni proveedor de identidad externo: las cuentas las gestiona la propia aplicación.
 
